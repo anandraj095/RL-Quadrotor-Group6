@@ -1,0 +1,411 @@
+{\LARGE\bfseries\color{acc} RL Quadrotor Project: Full Report\par}\vspace{1mm}
+{\large Reproducing SimpleFlight on a Crazyflie, and our extensions to it\par}\vspace{1mm}
+{\color{ink2} RL course, Group 6 \quad|\quad 10 December 2026 \quad|\quad work period 5--9 December 2026\par}
+
+\section*{Summary}
+We reproduced \emph{SimpleFlight} (Chen et al., RA-L 2025, arXiv 2412.11764), a reinforcement-learning policy that flies a Crazyflie along a given path and is trained only in simulation. We then extended it to suit our own drone.
+
+\begin{itemize}
+\item \textbf{Simulator.} The official code needs Isaac Sim, which cannot run on our H100 GPUs. We rewrote the physics step in PyTorch. The authors' policy flies in it with 0.042 m error, without retraining.
+\item \textbf{Training.} Our 15,000-iteration policy is about as accurate as the authors' in simulation (normal figure-eight: 0.029 m, theirs 0.042 m).
+\item \textbf{Ablations.} Of five variants, training on the wrong thrust (A2) did the most damage. Randomising thrust (A3) gave the most robustness.
+\item \textbf{Real flights.} At the same thrust scale, the authors' policy, ours and our extension (Version A) have similar errors, 7--20 cm. The paper reports 2--5 cm with motion capture; we use radio (UWB) positioning.
+\item \textbf{Crashes.} Our policy crashed in 4 of 9 logged flights: once from lack of thrust, and three times while landing, most likely because its heading had drifted. Version A completed 8 of 8.
+\item \textbf{Extensions.} Version A (thrust randomisation) greatly improves tolerance to a weak drone in simulation. Version B (history input) added nothing beyond what extra training gives. Version C1 (heading reward) cuts the heading drift from 76--233$^\circ$ to 11--27$^\circ$ in simulation.
+\item \textbf{Not done.} Versions B, C1 and C2, the landing fix and the ablation policies have \textbf{no real flights} in our logs.
+\end{itemize}
+
+\tableofcontents
+
+\section{Background and goal}
+\subsection{The task}
+The policy receives the drone's state 100 times a second and outputs collective thrust and body rates (CTBR): how hard to push, and how fast to rotate about each axis. The Crazyflie's onboard rate controller turns these into motor commands. The goal is \emph{zero-shot} transfer: train in simulation, then fly the real drone without further learning.
+
+\subsection{What the paper claims}
+The paper names five factors that matter for transfer:
+@TAB{P{6mm}L L}{{The paper's five factors and how we covered them.}}
+\# | Factor | Our coverage
+1 | Velocity and rotation matrix as policy inputs | Used as is; not ablated
+2 | Time vector given to the critic only | Ablation A4 gives it to the actor too
+3 | Reward for small changes between consecutive actions | Ablation A1 removes it
+4 | System identification, with randomisation only for key parameters | Ablations A2 and A3; Version A
+5 | Large training batches | Ablation A5 uses 2,048 drones instead of 8,192
+@END
+
+\subsection{Policy, reward and training setup}
+\begin{itemize}
+\item \textbf{Input (42 numbers):} vectors to the next 10 reference points (30), linear velocity (3), rotation matrix (9).
+\item \textbf{Network:} three hidden layers of 256 units with ELU and LayerNorm; the action is the tanh of the output.
+\item \textbf{Algorithm:} PPO; learning rate $5\times10^{-4}$, discount 0.995, clip 0.1, 4 epochs, 16 minibatches.
+\item \textbf{Training:} 8,192 parallel drones $\times$ 64 steps = 524,288 frames per iteration. Half of the paths are random smooth polynomials, half random zigzags. Figure-eights and pentagrams are never seen in training.
+\item \textbf{Start:} random roll and pitch within $\pm36^\circ$ and \emph{any} heading. This becomes important in Section~\ref{sec:crash}.
+\end{itemize}
+The active reward terms, with position error $d$, tilt measure $\theta=|1-\text{up}_z|$, yaw rate $\omega_z$ and action $u$:
+\[ r = r_{\text{pos}}\left(1+\frac{0.5}{1+\theta^2}+\frac{0.5}{1+\omega_z^4}\right) + 2e^{-\|u_t-u_{t-1}\|},\qquad r_{\text{pos}}=5e^{-d}. \]
+Nothing in it rewards keeping a particular heading.
+
+\subsection{Error measures used in this report}
+\begin{itemize}
+\item \textbf{Simulation:} mean 3D position error over 10 s.
+\item \textbf{Real flights:} MED, the paper's measure: mean horizontal distance to the reference.
+\end{itemize}
+The two should not be compared directly.
+
+\subsection{Timeline}
+@TAB{P{29mm}L}{{Main events (IST).}}
+When | What
+5 Dec | Environment repaired; authors' policy verified in our simulator; baseline commit and speed profiling
+6 Dec, 14:57 | Main training starts; hangs at iteration 649
+6 Dec, 17:44 | Main training restarted from zero
+6 Dec, 19:18 | Ablation queue A1--A5 launched
+7 Dec, afternoon | Deployment kit built; geofence, battery, height and radio problems fixed during first tests
+7 Dec, 18:22 | Main training finishes (15,000 iterations)
+7 Dec, 18:50--19:30 | Seven flights of the authors' policy
+7 Dec, 23:25 -- 8 Dec, 00:45 | First flights of our policy
+8 Dec, 01:20--05:16 | Extension phases 1 and 2 (robustness grid, Version A)
+8 Dec, 07:05 | Ablations finish
+8 Dec, 12:21--18:47 | Phase 3 training (Version B and its control)
+8 Dec, 15:25--19:05 | Flights of our policy and of Version A
+8 Dec, 19:30--20:20 | Landing crashes diagnosed; landing fix; Version C training starts
+8 Dec 21:39, 9 Dec 01:11 | Version C1 and C2 finish
+@END
+
+\section{The simulator: replacing Isaac Sim}
+\subsection{Problem}
+The official code runs on Isaac Sim 2022.2, which needs a GPU with ray-tracing cores. Our server has two H100 NVL GPUs, which have none.
+
+\subsection{What we changed}
+In SimpleFlight, Isaac Sim only moves one rigid body per environment. We replaced that part and kept everything else.
+@TAB{P{43mm}P{20mm}L}{{What was rewritten and what was kept. Code: \code{SimpleFlight_H100/SimpleFlight}.}}
+Part | Status | Detail
+Rigid-body physics | Rewritten | Batched 6-DoF PyTorch model, semi-implicit Euler, 0.01 s step, 0.05 angular damping as in PhysX
+Environment base class | Rewritten | Same TorchRL interface as the original
+Track task | Generated | Built from the authors' file by a script; reward and observation code identical
+Training and evaluation scripts | Generated | Create the PyTorch environment instead of starting Isaac Sim
+Motor model, rate controller, paths, PPO, configs | Unchanged | Authors' code
+@END
+
+\textbf{Limitations:} no 3D viewer, no ground contact, no rotor gyroscopic effects, and only the Track task with the Crazyflie.
+
+\subsection{Validation}
+\begin{itemize}
+\item The authors' \code{deploy.pt}, trained in Isaac Sim, completes the 10 s figure-eight with \textbf{0.0419 m} error.
+\item With a fixed seed, repeated runs are bit-for-bit identical.
+\item Our checkpoints use the same format as \code{deploy.pt}, so the authors' deployment code can load them.
+\end{itemize}
+
+\subsection{Environment and speed}
+\begin{itemize}
+\item \textbf{Broken environment.} Installing \code{cflib} pulled in numpy 2 and broke PyTorch and wandb. We removed it and pinned numpy below 2; drone software now lives in a separate environment.
+\item \textbf{Where time goes.} Profiling an iteration of roughly 9 s (with timers on, on a shared GPU) showed about 7 s of TorchRL rollout overhead, 0.6 s of PPO and under 0.1 s of physics. The physics is not the bottleneck.
+\item \textbf{Speed.} 16.5 s per iteration on a busy GPU; about 5.9 s on a free one.
+\end{itemize}
+
+\section{Main training run}
+\subsection{Configuration and what happened}
+We used the official configuration unchanged: 15,000 iterations (7.86 billion frames), seed 0. The first attempt hung at iteration 649: a Ctrl-C killed the program copying output to the log file. We restarted from zero with output going straight to a file. The second run took \textbf{24 h 37 min} without errors.
+@FIG{f1_main_training.png}{0.82}{{Main run: training error (top) and episode length (bottom). Grey: the aborted first attempt.}}
+The error levelled off from about iteration 11,000. Final training error: 0.063 m.
+
+\subsection{Result in simulation}
+@TAB{Lcccccc}{{Mean 3D error (m), 16 drones per path. Best of the two 15k policies in bold.}}
+Policy | Fig-8 slow | Fig-8 normal | Fig-8 fast | Polynomial | Zigzag | Pentagram
+Authors' policy | \textbf{0.019} | 0.042 | \textbf{0.064} | 0.052 | 0.043 | 0.036
+Ours, 15,000 iterations | 0.022 | \textbf{0.029} | 0.078 | \textbf{0.043} | \textbf{0.039} | \textbf{0.033}
+Ours, 3,000 iterations | 0.030 | 0.053 | 0.105 | 0.068 | 0.053 | 0.046
+@END
+Our policy is better on four paths and worse on two. Training in our simulator therefore reproduces the paper's policy.
+
+\section{Ablation study}\label{sec:abl}
+\subsection{Design}
+Five variants, each changing one thing by configuration only. Each used the same number of frames as 3,000 main-run iterations (1.57 billion) and seed 0. The baseline is the main run at that point.
+@TAB{P{33mm}LP{62mm}}{{Ablation variants.}}
+Variant | Change | Setting
+A1 no smoothness | Action-smoothness reward off | smoothness weight and maximum = 0
+A2 thrust +30\% | Motors 30\% too strong in training | \code{t2w_scale=[1.3,1.3]}
+A3 thrust DR | Random motor strength per drone | \code{t2w_scale=[0.7,1.3]}
+A4 time in actor | Policy also sees the episode time | \code{time_encoding=true}
+A5 small batch | 2,048 drones, 12,000 iterations | \code{num_envs=2048}
+@END
+@FIG{abl.png}{0.82}{{Training error over equal frame counts. Each variant is measured under its own training conditions, so A2 and A3 are not directly comparable to the rest.}}
+
+\subsection{Results on the nominal drone}
+@TAB{Lcccccc}{{Mean 3D error (m) in simulation. ``Crash'': all drones failed at step 348.}}
+Policy | Fig-8 slow | Fig-8 normal | Fig-8 fast | Polynomial | Zigzag | Pentagram
+Baseline (3,000 it.) | 0.030 | 0.053 | 0.105 | 0.068 | 0.053 | 0.046
+A1 no smoothness | \textbf{0.012} | \textbf{0.026} | \textbf{0.056} | \textbf{0.029} | \textbf{0.028} | \textbf{0.024}
+A2 thrust +30\% | 0.250 | 0.287 | crash | 0.319 | 0.310 | 0.276
+A3 thrust DR | 0.021 | 0.039 | 0.106 | 0.050 | 0.045 | 0.035
+A4 time in actor | 0.024 | 0.041 | 0.085 | 0.051 | 0.045 | 0.037
+A5 2,048 drones | 0.020 | 0.036 | 0.072 | 0.044 | 0.042 | 0.035
+@END
+
+\subsection{Follow-up tests}
+\textbf{Wrong motor strength at test time.} We changed the motor strength by $\pm$20\%:
+@TAB{Lcccccc}{{Mean 3D error (m) under thrust error. ``X'' = crash.}}
+Policy | Normal, $\times$0.8 | Fast, $\times$0.8 | Poly, $\times$0.8 | Normal, $\times$1.2 | Fast, $\times$1.2 | Poly, $\times$1.2
+\textbf{A3 thrust DR} | \textbf{0.055} | 0.263 | \textbf{0.050} | \textbf{0.042} | 0.109 | \textbf{0.037}
+A1 no smoothness | 0.081 | \textbf{0.207} | 0.078 | 0.070 | \textbf{0.104} | 0.058
+Ours, 15k | 0.214 | X | 0.184 | 0.196 | 0.154 | 0.188
+Authors' policy | 0.192 | 0.437 | 0.182 | 0.332 | 0.233 | 0.338
+A5 2,048 drones | 0.203 | 0.367 | 0.192 | 0.684 | 0.245 | X
+Baseline (3,000 it.) | 0.257 | X | 0.247 | 0.663 | X | X
+@END
+\textbf{Flights longer than training.} Over 30 s instead of 10 s, A4's error rises from 0.041 to 0.053 m (normal) and from 0.024 to 0.055 m (slow). Policies without time in the actor do not degrade.
+
+\subsection{What we learned}
+\begin{itemize}
+\item \textbf{A2: wrong thrust is the worst error.} The drone flies about 25 cm off. This agrees with the paper.
+\item \textbf{A3: thrust randomisation is cheap insurance.} It costs no accuracy on the nominal drone here, and keeps most of it under thrust error, as the paper also finds. This led to our extension.
+\item \textbf{A4: time in the actor fails on long flights,} as the paper reports.
+\item \textbf{A1: best in simulation, but that is expected.} The paper shows smoothness matters on the real drone. Our simulator has no sensor noise, so it cannot show the cost.
+\item \textbf{A5: no penalty in simulation.} It makes four times as many updates per frame. The paper's benefit from large batches appears mainly in real flight.
+\end{itemize}
+\textbf{Caution:} one seed per variant, so differences of 1--2 cm between A3, A4 and A5 may be noise. A1--A3 and A5 were exported for flight, but we have no flight logs. A4 could not be exported because its input size differs.
+
+\section{Deployment on the real Crazyflie}
+\subsection{Setup}
+@TAB{P{34mm}LL}{{Our setup compared with the paper's.}}
+ | Paper | Ours
+Drone | Crazyflie 2.1 | Crazyflie 2.1 (brushed) with Loco Positioning deck
+Positioning | OptiTrack motion capture, mm accuracy | 8 UWB anchors (two-way ranging) and onboard Kalman filter, about $\pm$10 cm
+Thrust match | Simulator identified from the drone | Our drone needs 1.22--1.27$\times$ the model's thrust to hover
+@END
+
+\subsection{The flight kit}
+We wrote a kit that needs only PyTorch and \code{cflib} on the laptop, with no ROS. One script, \code{fly.py}, runs on three backends: our simulator, the real drone over radio, or the authors' ROS stack. A flight goes: take off with the authors' \code{hover.pt}, glide to the centre, track, land. Exported policies match their checkpoints, and observations match the training code.
+
+\subsection{Problems solved during first tests}
+@TAB{P{46mm}L}{{Kit changes made while getting the authors' policy to fly.}}
+Problem | Fix
+Geofence centred on (0,0), a wall of our room | Fence and path centre now computed from the anchor coordinates file
+Start refused: ground read as z $>$ 0.3 m | Floor height measured for 1.5 s before take-off and subtracted
+Flight aborted at 3.2 V right after take-off | That dip is normal; check now needs a sustained low median. Below 3.8 V before take-off is still refused
+Drone hovered 0.86 m too low | Hover calibration: commanded thrust multiplied by a \emph{thrust scale}
+259 ms radio gap cut the motors | Gaps of 0.1--0.5 s now hold attitude and thrust; longer gaps still stop the motors
+1 m was too high for testing | \code{--height} option
+TDoA3 anchors showed errors | Switched to two-way ranging
+@END
+
+\subsection{Extra changes for our policy}
+\begin{itemize}
+\item \textbf{Smooth start and stop.} The reference speeds up over 2 s, slows down over the last 2 s, and control blends from hover to tracking over 0.5 s. In simulation this cut the start-up error from 0.35 to 0.11 m (normal) and from 0.58 to 0.16 m (fast).
+\item \textbf{Compact state stream.} One 16-byte radio packet per tick instead of two. None of our later logged flights was stopped for stale data.
+\item \textbf{Heading-safe landing,} added after the crashes (Section~\ref{sec:land}).
+\end{itemize}
+
+\section{Real-flight results}
+\subsection{All logged tracking flights}
+@TAB{P{19mm}Lcccc P{43mm}}{{Every logged tracking flight, recomputed from the logs. ``At cap'': share of time the thrust command was at its 90\% limit. Other attempts, such as refused take-offs, are not listed.}}
+Policy | Path | Time | Scale | MED (m) | At cap | Result
+Authors' | Pentagram slow | 7 Dec 18:50 | 1.22 | 0.085 | 2\% | Completed
+Authors' | Fig-8 slow | 18:54 | 1.22 | 0.089 | 4\% | Stopped at 27.6 s: radio gap
+Authors' | Polynomial | 18:57 | 1.22 | 0.078 | 4\% | Completed
+Authors' | Polynomial | 18:59 | 1.22 | 0.077 | 2\% | Completed
+Authors' | Fig-8 normal | 19:01 | 1.22 | 0.190 | 7\% | Completed
+Authors' | Fig-8 fast | 19:17 | 1.22 | 0.195 | 35\% | Completed
+Authors' | Zigzag | 19:29 | 1.22 | 0.099 | 6\% | Completed
+Ours | Fig-8 slow | 23:33 | 1.271 | 0.089 | 1\% | Completed
+Ours | Fig-8 normal | 23:51 | 1.721 | 0.205 | 10\% | Invalid: scale mistyped, flew 0.31 m high
+Ours | Fig-8 fast | 8 Dec 00:13 | 1.271 | 0.213 | 72\% | \textbf{Crash:} lack of thrust
+Ours | Pentagram slow | 00:45 | 1.271 | 0.102 | 0\% | \textbf{Crash} on landing
+Ours | Fig-8 slow | 15:25 | 1.22 | 0.088 | 1\% | Completed
+Ours | Polynomial | 16:38 | 1.22 | 0.075 | 0\% | Completed
+Ours | Zigzag | 16:40 | 1.22 | 0.111 | 14\% | \textbf{Crash} on landing
+Ours | Fig-8 fast | 18:59 | 1.22 | 0.194 | 19\% | Completed
+Ours | Pentagram slow | 19:05 | 1.22 | 0.106 | 0\% | \textbf{Crash} on landing
+Version A | Fig-8 slow | 17:28 | 1.22 | 0.086 | 39\% | Completed
+Version A | Fig-8 normal | 17:32 | 1.22 | 0.178 | 38\% | Completed
+Version A | Polynomial | 17:45 | 1.22 | 0.092 | 42\% | Completed
+Version A | Zigzag | 17:47 | 1.22 | 0.100 | 44\% | Completed
+Version A | Pentagram slow | 18:11 | 1.22 | 0.100 | 40\% | Completed
+Version A | Fig-8 fast | 18:14 | 1.22 | 0.172 | 72\% | Completed
+Version A | Pentagram fast | 18:17 | 1.22 | 0.112 | 43\% | Completed
+Version A | Polynomial | 18:26 | 1.22 | 0.066 | 38\% | Completed
+@END
+
+\subsection{Comparison}
+@FIG{med.png}{0.95}{{Real-flight MED. Bars average repeated flights. Excluded: our invalid normal flight and our crashed fast flight. Polynomial and zigzag paths are random, so they are similar rather than identical.}}
+@FIG{paths.png}{0.95}{{Flown paths (colour) against the reference (dashed), seen from above, as measured by the UWB system. Axes in metres.}}
+\begin{itemize}
+\item \textbf{The three policies perform about equally on our drone.} Most paths differ by under 2 cm. With one or two flights each, that is too small to rank them.
+\item \textbf{Version A is the only one with no failed flight} (8 of 8), including fig-8 fast.
+\item \textbf{All are about 2--7$\times$ worse than the paper.} Since all policies share this, it comes from the platform.
+\end{itemize}
+
+\subsection{Why our errors exceed the paper's}
+\begin{itemize}
+\item \textbf{Positioning.} In the authors' policy flights, the error is a slow wander of 5--17 cm with only about 1 cm of fast jitter. That fits UWB drift; a badly reacting policy would oscillate quickly. The MED itself is measured with UWB, so it includes that system's error.
+\item \textbf{Lack of thrust.} Hovering needs 1.22--1.27$\times$ the model's thrust. Under the 90\% cap this leaves at most 1.12--1.17$\times$ the drone's weight, while the fast figure-eight needs about 1.22$\times$.
+\end{itemize}
+
+\subsection{Hardware condition}
+@TAB{Lcccc P{34mm}}{{Crazyflie propeller test: vibration per motor (lower is better) and battery sag under load (limit 0.70 V).}}
+Test | M1 | M2 | M3 | M4 | Battery sag
+1, old battery | 1.4 | 12.4 | 11.2 | 34.2 | 0.87 V, failed
+2, old battery | 2.3 | 10.0 | 11.6 | 22.1 | 0.86 V, failed
+3, new battery | 2.4 | 4.4 | 6.1 | 15.4 | 0.30 V, passed
+4, 8 Dec afternoon | about 1 | 7--8 | 22--26 | 20--28 | 0.38 V, passed
+@END
+The battery was replaced. Motors M3 and M4 (or their propellers) are faulty. Replacing them needs permission, and we have no record that it was done, so the 8 December flights were probably made on a weakened drone.
+
+\section{Why our policy crashed}\label{sec:crash}
+\subsection{Crash 1: lack of thrust (fig-8 fast, 8 Dec 00:13)}
+@FIG{f7_fast_thrust.png}{0.85}{{Height and thrust on fig-8 fast. Left: authors' policy, completed. Right: ours, sinking once the command stays at the cap.}}
+At scale 1.271 the drone could make only 1.12$\times$ its weight. The command stayed at the cap, the drone sank 0.5 m and hit the floor during the emergency landing. At scale 1.22 the same policy later \emph{completed} this path, so this was mostly a hardware limit.
+
+\subsection{Crashes 2--4: heading drift, then a spin while landing}
+Our policy flew pentagram slow (twice) and zigzag to the end with normal errors. Each failure came \emph{after} tracking ended: the safety system stopped the motors 0.8 s (zigzag), 1.7 s and 3.0 s (pentagram) into the landing. (Our experiment log says 0.3--0.6 s; these times are re-measured from the flight logs.) Our diagnosis:
+\begin{enumerate}[leftmargin=16pt]
+\item Our policy slowly turns at about $-7^\circ$/s through every flight.
+\item Training starts at random headings, the reward ignores heading, and the spin penalty is almost zero at that rate. So drifting costs the policy nothing.
+\item By landing, the drone points 127--175$^\circ$ away from the start.
+\item The authors' \code{hover.pt} always turns back to heading zero. It commands up to 145$^\circ$/s while also braking and descending.
+\item The drone tilts past 60$^\circ$, and the safety system cuts the motors (tilt limit twice, fence limit once).
+\end{enumerate}
+Our simulator reproduces the large landing tilt but not the crash, and our five completed flights drifted by 150--233$^\circ$ and still landed safely (the three that failed: 138--182$^\circ$). Heading drift is therefore the most likely cause, probably made worse by the weak motors, rather than a proven one.
+
+
+The authors' policy and Version A drift only 14--50$^\circ$; all 14 of their logged landings stayed upright.
+@FIG{yaw.png}{0.82}{{Heading change during each real flight. Our policy turns steadily; the other two do not.}}
+@FIG{landing.png}{0.82}{{Tilt around the end of tracking on pentagram slow.}}
+
+\subsection{The landing fix}\label{sec:land}
+During landing, the hover policy now sees the world rotated to the drone's current heading, so it keeps that heading. Gravity does not depend on heading, so the dynamics are the same. Yaw rate is also limited to 30$^\circ$/s. In simulation, landing tilt after our policy fell from 22--32$^\circ$ to 2--6$^\circ$ over 18 flights. \textbf{It has not been flown.} It can be turned off with \code{--land-hold-yaw off} and \code{--land-max-yaw-rate 0}.
+
+\section{Extensions: Versions A, B and C}
+\subsection{Motivation and overview}
+Our drone produces less thrust than the model, and we correct that with a hand-measured factor. The extension asks: can training make the policy cope by itself? We write the motor strength as $k_f$, relative to the model; ours is about 0.79--0.82.
+@TAB{P{15mm}P{33mm}LP{38mm}}{{The extensions at a glance. All are fine-tuned rather than trained from scratch.}}
+Version | Starts from | What is new | Outcome
+A | Authors' policy | Random $k_f$, motor lag and mass in training | Robust; flown 8/8
+A-cont | Version A | 2,000 more iterations (control for B) | As good as B
+B | Version A | Policy also sees recent actions and velocities | No gain over A-cont
+C1 | Our 15k policy | Reward for holding heading | Fixes drift in simulation
+C2 | Our 15k policy | Heading reward, A's randomisation, uneven motors | Robust, less accurate
+@END
+
+\subsection{Phase 1: how bad is a weak drone?}
+We wrote a test (\code{eval_robust.py}) that flies a policy at six motor strengths on three figure-eights, 16 runs per case.
+\begin{itemize}
+\item At $k_f=1$ our policy is fine, so the training itself is sound.
+\item At $k_f=0.82$ the error of both 15k policies rises to 0.14--0.18 m (slow, normal); on fast, ours crashes every time.
+\item At $k_f=0.70$ hovering needs more than the 90\% cap: no policy can fly.
+\end{itemize}
+
+\subsection{Phase 2: Version A, thrust randomisation}
+Each training drone gets random $k_f\in[0.70,1.15]$, motor time constant $\times[0.8,1.2]$ and mass $\times[0.95,1.10]$. We train the critic alone for 100 iterations, then the full policy for 2,000 (3 h 16 min). Inputs and rewards are unchanged, so it runs in the same kit.
+@FIG{gridA.png}{0.98}{{Error against motor strength, no thrust correction. Grey band: our drone. X: most runs crash. Version A and A3 stay flat where the others degrade.}}
+@TAB{Lcccccc}{{Mean 3D error (m) at $k_f=0.82$ and $1.0$ without thrust correction. Crash rate in brackets where not zero.}}
+Policy | Slow, 0.82 | Normal, 0.82 | Fast, 0.82 | Slow, 1.0 | Normal, 1.0 | Fast, 1.0
+Authors' policy | 0.155 | 0.169 | 0.263 | 0.020 | 0.043 | 0.065
+Ours, 15k | 0.144 | 0.175 | 0.561 (100\%) | 0.023 | 0.030 | 0.079
+A3 thrust DR | 0.035 | 0.054 | 0.216 | 0.022 | 0.041 | 0.108
+\textbf{Version A} | \textbf{0.036} | \textbf{0.062} | 0.230 (6\%) | 0.021 | 0.046 | 0.077
+A-cont | 0.021 | 0.045 | 0.472 (100\%) | 0.017 | 0.040 | 0.076
+B, K=10 | 0.022 | 0.044 | 0.433 (100\%) | 0.020 | 0.041 | 0.080
+B, K=1 | 0.022 | 0.039 | 0.457 (100\%) | 0.027 | 0.043 | 0.083
+@END
+At our drone's strength, Version A cuts the authors' error by 4.3$\times$ (slow) and 2.7$\times$ (normal), and height sag from about 15 to 3 cm. The fast path remains limited by thrust.
+
+\textbf{Version A versus simply calibrating.} If the thrust scale is exactly right, calibration wins: the authors' policy at 1.22 gets 0.020\,/\,0.043\,/\,0.087 m (slow\,/\,normal\,/\,fast) at $k_f=0.82$. If it is wrong, Version A wins: at $k_f=1.0$ the calibrated policy degrades to 0.490\,/\,0.380\,/\,0.257 m, while Version A (scale 1.0) gets 0.021\,/\,0.046\,/\,0.077 m. Motor strength changes with battery and wear, so this matters.
+
+\textbf{A flaw in our real test.} Version A was designed for scale 1.0 but flown at 1.22, because the kit applies one scale to both hover and tracking, and \code{hover.pt} cannot lift our drone at 1.0. Its thrust command was therefore at the cap about 40\% of the time, even on slow paths. The flights show that Version A flies reliably, \emph{not} that it removes the need for calibration.
+
+\subsection{Phase 3: Version B, history input}
+\textbf{Idea.} From its last $K$ actions and the resulting velocities, a policy could work out its motor strength in flight. A small network (64, 64) reads this history and adds to the first hidden layer. It starts at zero, so training begins from exactly Version A. We tested $K=10$ and $K=1$, with A-cont as the control: the same extra training, no history.
+@FIG{gridB.png}{0.98}{{Version B against its control. The curves nearly coincide, so the gain over Version A comes from extra training.}}
+\textbf{Result: negative.}
+\begin{itemize}
+\item Version B beats Version A on slow and normal, but \textbf{A-cont improves just as much}.
+\item $K=10$ is no better than $K=1$.
+\item All three crash on fast at $k_f=0.82$, where Version A crashed in only 6\% of runs. Extra fine-tuning cost robustness on the fast path.
+\end{itemize}
+
+\subsection{Options tested for the fast figure-eight}
+Crash rates in simulation, near our drone's strength:
+@TAB{Lcccc}{{Fast figure-eight: crash rate against true motor strength, 16 runs each.}}
+Setup | $k_f=0.76$ | 0.78 | 0.80 | 0.82
+Authors' policy, scale 1.22, cap 90\% | 100\% | 88\% | 0\% | 0\%
+Ours, scale 1.22, cap 90\% | 100\% | 100\% | 6\% | 0\%
+Version A, scale 1.0, cap 90\% | 100\% | 100\% | 100\% | 0\%
+\textbf{Ours, scale 1.22, cap 100\%} | \textbf{0\%} | \textbf{0\%} | \textbf{0\%} | \textbf{0\%}
+Ours, scale 1.22, 4.5 s lap instead of 3.5 s | 25\% | 0\% | 0\% | 0\%
+@END
+Raising the cap or slowing the lap helps calibrated policies. Neither was tried on the drone, and the simulator has no battery sag, so the cap result is optimistic.
+
+\subsection{Version C: fixing the heading drift in training}
+We added a heading term next to the up and spin terms: $r_{\text{pos}}\cdot 0.5/(1+(\psi/0.5)^2)$, with heading $\psi$ in radians. Both versions use 100 critic-only and 2,000 full iterations.
+\begin{itemize}
+\item \textbf{C1:} heading reward only.
+\item \textbf{C2:} also Version A's randomisation and $\pm$10\% differences \emph{between} motors, like our worn M3 and M4.
+\end{itemize}
+@TAB{Lcccccc}{{Version C in simulation on the nominal drone: mean 3D error (m).}}
+Policy | Fig-8 slow | Fig-8 normal | Fig-8 fast | Polynomial | Zigzag | Pentagram
+Ours, 15k | 0.022 | \textbf{0.029} | 0.078 | \textbf{0.043} | \textbf{0.039} | \textbf{0.033}
+C1 | \textbf{0.020} | 0.039 | \textbf{0.076} | 0.049 | 0.042 | 0.035
+C2 | 0.050 | 0.068 | 0.094 | 0.072 | 0.066 | 0.060
+@END
+@FIG{gridC.png}{0.98}{{Version C against motor strength, each at its intended thrust scale. C1 behaves like our policy; C2 stays flat.}}
+\begin{itemize}
+\item \textbf{C1 works in simulation.} On a drone as heavy as ours, with noise and delay, it completed 12 of 12 flights. Drift fell to 11--27$^\circ$ (ours: 76--233$^\circ$), landing tilt stayed within 7$^\circ$ with the landing fix on, and fig-8 fast MED was 0.058 m. The cost is up to 1 cm of accuracy.
+\item \textbf{C1 still needs calibration:} like our 15k policy, it is not robust to a wrong thrust scale.
+\item \textbf{C2 is robust but less accurate,} and cannot yet be tested properly. At scale 1.0 take-off fails, and at 1.22 thrust sits at the cap about 70\% of the time and fig-8 fast aborts. The kit needs a separate scale for tracking.
+\end{itemize}
+
+\section{All changes in one place}
+@TAB{P{31mm}LP{52mm}}{{Everything we changed or added to the authors' work.}}
+Area | Change | Where (under \code{~/projects})
+Simulator | PyTorch physics replacing Isaac Sim | \code{SimpleFlight_H100/SimpleFlight/omni_drones/envs/torch_sim/}
+Scripts | Training, evaluation, profiling, determinism check | \code{train_torch.py}, \code{eval_torch.py}, \code{profile_iter.py}, \code{sim_reference.py}
+Ablations | Queue, snapshots, long-flight evaluation | \code{sf_train/ablations/}
+Randomisation | \code{kf_scale}, \code{kf_rotor_spread}, fixed test values | \code{sf_ext/.../torch_sim/drone.py}
+Reward | Heading term and heading statistic | \code{sf_ext/.../torch_sim/track.py}
+Network | History encoder (Version B) | \code{sf_ext/.../learning/history_encoder.py}
+Training | Critic warm-up; starting B from A | \code{sf_ext/.../scripts/train_torch.py}
+Evaluation | Robustness grid, plots, export checks | \code{eval_robust.py}, \code{plot_robust.py}, \code{export_check.py}
+Configs | Versions A, C1, C2 | \code{sf_ext/SimpleFlight/cfg/task/}
+Flight kit | Runtime, safety, calibration, logging, simulation backend | \code{sf_deploy/}
+Flight kit, ours | Smooth start, compact stream, landing fix | \code{sf_deploy_ours/}
+@END
+
+\section{Conclusions}
+\subsection{What we can claim}
+\begin{itemize}
+\item SimpleFlight can be trained without Isaac Sim, matching the authors' policy in simulation.
+\item The trained policy transfers to a real Crazyflie without further learning, with errors close to the authors' policy on the same drone.
+\item Thrust mismatch is the main sim-to-real problem on our drone. Randomising thrust solves it in simulation, except at the physical limit.
+\item Heading drift, which the reward does not penalise, most likely caused our three landing crashes. Tracking itself was fine.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+\item One training seed per policy and one or two real flights per path, so small differences are not significant.
+\item Drone and battery condition changed between sessions, and two motors are faulty.
+\item Real error is measured with the same UWB system the drone flies on.
+\item Version A was flown at a thrust scale it was not designed for.
+\item Version C, the landing fix and the ablation policies are tested only in simulation.
+\end{itemize}
+
+\subsection{Next steps, in order}
+\begin{enumerate}[leftmargin=16pt]
+\item Replace M3 and M4 and their propellers, repeat the health test, recalibrate hover on a full battery.
+\item Fly \textbf{C1 with the landing fix}: pentagram slow, then zigzag (the paths that crashed), then the figure-eights.
+\item Add a separate tracking thrust scale to the kit. Then fly Version A and C2 at 1.0.
+\item Fly fig-8 slow at scales 1.22, 1.10 and 1.0 with the authors' policy and Version A. This directly tests the extension's main claim.
+\item Repeat each result two or three times with all policies in one session.
+\end{enumerate}
+
+\section*{Appendix: key files}
+@TAB{P{46mm}L}{{}}
+Item | Location (under \code{~/projects})
+Main policy | \code{sf_deploy_ours/models/ours_actor.pt}
+Version A policy | \code{sf_ext/export/versionA/versionA_actor.pt}
+Version C policies | \code{sf_deploy_ours/models/versionC1_actor.pt}, \code{versionC2_actor.pt}
+Ablation policies | \code{sf_deploy_ours/models/abl_*_actor.pt}
+Simulation results | \code{sf_ext/results/}, \code{sf_train/ablations/results/}, \code{report_work/eval/}
+Real flight logs | \code{author_policy.zip}, \code{ours_main.zip}, \code{version_A.zip}
+Experiment log | \code{sf_train/docs/EXPERIMENT_LOG.md}
+Flight instructions | \code{sf_deploy_ours/FLY_STEPS.md}
+Sources of this report | \code{report_work/full_report/}
+@END
