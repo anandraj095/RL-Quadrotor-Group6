@@ -1,0 +1,206 @@
+task:
+  env:
+    num_envs: 16
+    env_spacing: 8
+    max_episode_length: 1000
+    min_episode_length: 50
+  sim:
+    dt: 0.01
+    substeps: 1
+    gravity:
+    - 0
+    - 0
+    - -9.81
+    replicate_physics: false
+    use_flatcache: true
+    use_gpu_pipeline: true
+    device: cuda:0
+    solver_type: 1
+    use_gpu: true
+    bounce_threshold_velocity: 0.2
+    friction_offset_threshold: 0.04
+    friction_correlation_distance: 0.025
+    enable_stabilization: true
+    gpu_max_rigid_contact_count: 524288
+    gpu_max_rigid_patch_count: 163840
+    gpu_found_lost_pairs_capacity: 4194304
+    gpu_found_lost_aggregate_pairs_capacity: 33554432
+    gpu_total_aggregate_pairs_capacity: 4194304
+    gpu_max_soft_body_contacts: 1048576
+    gpu_max_particle_contacts: 1048576
+    gpu_heap_capacity: 67108864
+    gpu_temp_buffer_capacity: 16777216
+    gpu_max_num_partitions: 8
+  name: Track
+  drone_model: Crazyflie
+  force_sensor: false
+  time_encoding: false
+  wind: false
+  latency: false
+  latency_step: 1
+  random_latency: true
+  reset_thres: 1.0
+  future_traj_steps: 10
+  time_encoding_dim: 4
+  use_eval: 1
+  eval_traj: fast
+  use_rotor2critic: 0
+  use_action_history: false
+  action_history_step: 5
+  use_ab_wolrd_pos: false
+  reward_up_weight: 1.0
+  reward_spin_weight: 1.0
+  reward_acc_weight_init: 0.0
+  reward_acc_weight_lr: 0.0005
+  reward_acc_max: 0.0
+  reward_jerk_weight_init: 0.0
+  reward_jerk_weight_lr: 0.0005
+  reward_jerk_max: 0.0
+  reward_snap_weight_init: 0.0
+  reward_snap_weight_lr: 0.0005
+  reward_snap_max: 0.0
+  reward_action_smoothness_weight_init: 2.0
+  reward_action_smoothness_weight_lr: 0.0005
+  reward_smoothness_max: 2.0
+  reward_action_norm_weight_init: 0.0
+  reward_action_norm_weight_lr: 0.0001
+  reward_norm_max: 0.0
+  reward_distance_scale: 5.0
+  action_transform: PIDrate
+algo:
+  name: mappo
+  train_every: 64
+  num_minibatches: 16
+  ppo_epochs: 4
+  clip_param: 0.1
+  entropy_coef: 0
+  gae_lambda: 0.95
+  gamma: 0.995
+  max_grad_norm: 10.0
+  normalize_advantages: true
+  reward_weights: null
+  share_actor: true
+  critic_input: state
+  actor:
+    lr: 0.0005
+    lr_scheduler: null
+    lr_scheduler_kwargs: null
+    hidden_units:
+    - 256
+    - 256
+    - 256
+    layer_norm: true
+    weight_decay: 0.0
+    gain: 0.01
+    vision_encoder: MobileNetV3Small
+    attn_encoder: PartialAttentionEncoder
+    use_orthogonal: true
+    tanh: false
+  critic:
+    num_critics: 1
+    value_norm:
+      class: ValueNorm1
+      kwargs:
+        beta: 0.995
+    lr: 0.0005
+    lr_scheduler: null
+    lr_scheduler_kwargs: null
+    hidden_units:
+    - 256
+    - 256
+    - 256
+    layer_norm: true
+    weight_decay: 0.0
+    gain: 0.01
+    use_huber_loss: true
+    huber_delta: 10
+    vision_encoder: MobileNetV3Small
+    attn_encoder: PartialAttentionEncoder
+    use_feature_normalization: true
+    use_orthogonal: true
+headless: true
+use_local_usd: false
+sim:
+  dt: 0.01
+  substeps: 1
+  gravity:
+  - 0
+  - 0
+  - -9.81
+  replicate_physics: false
+  use_flatcache: true
+  use_gpu_pipeline: true
+  device: cuda:0
+  solver_type: 1
+  use_gpu: true
+  bounce_threshold_velocity: 0.2
+  friction_offset_threshold: 0.04
+  friction_correlation_distance: 0.025
+  enable_stabilization: true
+  gpu_max_rigid_contact_count: 524288
+  gpu_max_rigid_patch_count: 163840
+  gpu_found_lost_pairs_capacity: 4194304
+  gpu_found_lost_aggregate_pairs_capacity: 33554432
+  gpu_total_aggregate_pairs_capacity: 4194304
+  gpu_max_soft_body_contacts: 1048576
+  gpu_max_particle_contacts: 1048576
+  gpu_heap_capacity: 67108864
+  gpu_temp_buffer_capacity: 16777216
+  gpu_max_num_partitions: 8
+env:
+  num_envs: 16
+  env_spacing: 8
+  max_episode_length: 1000
+  min_episode_length: 50
+model_dir: /home/rl-group6/projects/sf_train/SimpleFlight/scripts/outputs/track/12-06_17-44/wandb/offline-run-20261206_174442-mr5oe7f6/files/checkpoint_final.pt
+total_frames: 9000000000
+max_iters: -1
+eval_interval: -1
+save_interval: 100
+seed: 0
+viewer:
+  resolution:
+  - 960
+  - 720
+  eye:
+  - 0.0
+  - 2.0
+  - 2.5
+  lookat:
+  - 0.0
+  - 0.0
+  - 1.0
+wandb:
+  group: Track
+  run_name: track
+  job_type: train
+  entity: null
+  project: sim2real
+  mode: disabled
+  run_id: null
+  monitor_gym: true
+  tags: null
+
+[2026-12-08 01:30:05,477][root][INFO] - TorchCrazyflie: mass=0.03250 kg, inertia=[1.4313600331661291e-05, 1.4313600331661291e-05, 2.2327199985738844e-05]
+UnboundedContinuousTensorSpec(
+    shape=torch.Size([16, 1, 42]),
+    space=None,
+    device=cuda:0,
+    dtype=torch.float32,
+    domain=continuous)
+UnboundedContinuousTensorSpec(
+    shape=torch.Size([16, 1, 4]),
+    space=None,
+    device=cuda:0,
+    dtype=torch.float32,
+    domain=continuous)
+Successfully load model!
+  0%|          | 0/1000 [00:00<?, ?it/s]/home/rl-group6/miniconda3/envs/simpleflight/lib/python3.10/site-packages/torch/_functorch/deprecated.py:58: UserWarning: We've integrated functorch into PyTorch. As the final step of the integration, functorch.vmap is deprecated as of PyTorch 2.0 and will be deleted in a future version of PyTorch >= 2.3. Please use torch.vmap instead; see the PyTorch 2.0 release notes and/or the torch.func migration guide for more details https://pytorch.org/docs/master/func.migrating.html
+  warn_deprecated('vmap', 'torch.vmap')
+  0%|          | 2/1000 [00:00<01:38, 10.14it/s]  2%|▏         | 18/1000 [00:00<00:14, 69.66it/s]  3%|▎         | 34/1000 [00:00<00:09, 98.76it/s]  5%|▌         | 50/1000 [00:00<00:08, 114.89it/s]  7%|▋         | 66/1000 [00:00<00:07, 125.07it/s]  8%|▊         | 82/1000 [00:00<00:06, 131.70it/s] 10%|▉         | 98/1000 [00:00<00:06, 136.15it/s] 11%|█         | 112/1000 [00:01<00:08, 105.22it/s] 13%|█▎        | 128/1000 [00:01<00:07, 115.70it/s] 14%|█▍        | 144/1000 [00:01<00:06, 123.98it/s] 16%|█▌        | 160/1000 [00:01<00:06, 130.04it/s] 18%|█▊        | 176/1000 [00:01<00:06, 134.58it/s] 19%|█▉        | 192/1000 [00:01<00:05, 137.88it/s] 21%|██        | 208/1000 [00:01<00:05, 140.28it/s] 22%|██▏       | 224/1000 [00:01<00:05, 141.54it/s] 24%|██▍       | 240/1000 [00:01<00:05, 142.99it/s] 26%|██▌       | 256/1000 [00:02<00:05, 144.03it/s] 27%|██▋       | 272/1000 [00:02<00:05, 144.59it/s] 29%|██▉       | 288/1000 [00:02<00:04, 145.01it/s] 30%|███       | 304/1000 [00:02<00:04, 145.48it/s] 32%|███▏      | 320/1000 [00:02<00:04, 145.55it/s] 34%|███▎      | 336/1000 [00:02<00:04, 145.17it/s] 35%|███▌      | 352/1000 [00:02<00:04, 145.24it/s] 37%|███▋      | 368/1000 [00:02<00:04, 145.33it/s] 38%|███▊      | 384/1000 [00:02<00:04, 145.46it/s] 40%|████      | 400/1000 [00:03<00:04, 145.53it/s] 42%|████▏     | 416/1000 [00:03<00:04, 145.71it/s] 43%|████▎     | 432/1000 [00:03<00:03, 145.80it/s] 45%|████▍     | 448/1000 [00:03<00:03, 145.28it/s] 46%|████▋     | 464/1000 [00:03<00:03, 145.41it/s] 48%|████▊     | 480/1000 [00:03<00:03, 145.28it/s] 50%|████▉     | 496/1000 [00:03<00:03, 142.94it/s] 51%|█████     | 512/1000 [00:03<00:03, 143.69it/s] 53%|█████▎    | 528/1000 [00:03<00:03, 144.29it/s] 54%|█████▍    | 544/1000 [00:04<00:03, 144.78it/s] 56%|█████▌    | 560/1000 [00:04<00:03, 145.03it/s] 58%|█████▊    | 576/1000 [00:04<00:02, 144.56it/s] 59%|█████▉    | 592/1000 [00:04<00:02, 145.16it/s] 61%|██████    | 608/1000 [00:04<00:02, 145.58it/s] 62%|██████▏   | 624/1000 [00:04<00:02, 145.84it/s] 64%|██████▍   | 640/1000 [00:04<00:02, 145.62it/s] 66%|██████▌   | 656/1000 [00:04<00:02, 145.68it/s] 67%|██████▋   | 672/1000 [00:04<00:02, 145.74it/s] 69%|██████▉   | 688/1000 [00:05<00:02, 145.76it/s] 70%|███████   | 704/1000 [00:05<00:02, 145.33it/s] 72%|███████▏  | 720/1000 [00:05<00:01, 145.56it/s] 74%|███████▎  | 736/1000 [00:05<00:01, 145.64it/s] 75%|███████▌  | 752/1000 [00:05<00:01, 145.70it/s] 77%|███████▋  | 768/1000 [00:05<00:01, 145.83it/s] 78%|███████▊  | 784/1000 [00:05<00:01, 145.80it/s] 80%|████████  | 800/1000 [00:05<00:01, 142.95it/s] 82%|████████▏ | 816/1000 [00:05<00:01, 143.63it/s] 83%|████████▎ | 832/1000 [00:06<00:01, 143.67it/s] 85%|████████▍ | 848/1000 [00:06<00:01, 144.27it/s] 86%|████████▋ | 864/1000 [00:06<00:00, 144.84it/s] 88%|████████▊ | 880/1000 [00:06<00:00, 145.20it/s] 90%|████████▉ | 896/1000 [00:06<00:00, 145.42it/s] 91%|█████████ | 912/1000 [00:06<00:00, 144.91it/s] 93%|█████████▎| 928/1000 [00:06<00:00, 145.18it/s] 94%|█████████▍| 944/1000 [00:06<00:00, 145.39it/s] 96%|█████████▌| 960/1000 [00:06<00:00, 144.95it/s] 98%|█████████▊| 976/1000 [00:07<00:00, 145.14it/s] 99%|█████████▉| 992/1000 [00:07<00:00, 145.38it/s]100%|██████████| 1000/1000 [00:08<00:00, 115.79it/s]
+[eval_torch] steps=1000 mean position error=0.0782 m  max=0.5387 m
+[eval_torch] saved eval_traj.csv and eval_traj.png
+eval/stats.tracking_error: -0.07818889617919922
+eval/stats.tracking_error_ema: 0.08927793800830841
+eval/stats.episode_len: 1000.0
+eval/stats.return: 11215.91015625

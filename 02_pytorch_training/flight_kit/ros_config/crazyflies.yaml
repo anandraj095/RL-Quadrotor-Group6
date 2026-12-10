@@ -1,0 +1,45 @@
+# Copy to <ros2_ws>/src/crazyswarm_SimpleFlight/crazyflie/config/crazyflies.yaml (then colcon build again,
+# or edit the installed copy in install/crazyflie/share/crazyflie/config/).
+# Based on the authors' file; changes: robot name cf1, mocap marker 'default' (6-DoF rigid body), comments.
+
+robots:
+  cf1:                                  # MUST equal the rigid-body name in the mocap software (tf child frame)
+    enabled: true
+    uri: radio://0/80/2M/E7E7E7E701     # <-- your drone: channel/datarate/address (cfclient -> Connect -> Configure 2.x)
+    initial_position: [0.0, 0.0, 0.0]   # where it sits before take-off (used by libRigidBodyTracker mode only)
+    type: cf2x
+
+robot_types:
+  cf2x:                                 # name is just a label; works for Crazyflie 2.0 and 2.1
+    motion_capture:
+      enabled: true
+      marker: default                   # only used in libRigidBodyTracker mode
+      dynamics: default
+    big_quad: false
+    battery:
+      voltage_warning: 3.8
+      voltage_critical: 3.7
+
+all:
+  firmware_logging:
+    enabled: true
+    custom_topics:
+      # what the onboard rate controller saw / commanded (for debugging sim-to-real); 100 Hz
+      real_rate:
+        frequency: 100
+        vars: ["controller.r_roll", "controller.r_pitch", "controller.r_yaw", "controller.actuatorThrust"]
+      target_rate:
+        frequency: 100
+        vars: ["controller.rollRate", "controller.pitchRate", "controller.yawRate", "controller.cmd_thrust"]
+  firmware_params:
+    commander:
+      enHighLevel: 1
+    stabilizer:
+      estimator: 2        # Kalman
+      controller: 1       # PID  (REQUIRED: the policy was trained against a replica of the PID rate loop)
+    locSrv:
+      extPosStdDev: 1e-3
+      extQuatStdDev: 0.5e-1
+  broadcasts:
+    num_repeats: 15
+    delay_between_repeats_ms: 1

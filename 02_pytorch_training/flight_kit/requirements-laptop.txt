@@ -1,0 +1,10 @@
+# Flight laptop (no GPU needed). Python >= 3.8.
+#   python3 -m venv ~/sf_venv && source ~/sf_venv/bin/activate
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-laptop.txt
+torch            # CPU build is enough (policy inference ~0.2 ms)
+numpy
+matplotlib       # analyze_flight.py
+cflib            # --backend cflib (and the crazyswarm2 cflib server)
+pytest
+# optional: --backend cflib with motion capture (Vicon/OptiTrack/Qualisys/VRPN) forwarded by this script
+# motioncapture
