@@ -1,0 +1,77 @@
+diff -ru -x __pycache__ -x '*.egg-info' -x outputs -x h100_port -x 'eval_traj*' -x torch_sim -x '*_torch.py' /home/claude/src/sf/SimpleFlight-main/omni_drones/__init__.py SimpleFlight/omni_drones/__init__.py
+--- /home/claude/src/sf/SimpleFlight-main/omni_drones/__init__.py	2025-06-11 19:49:21.000000000 +0530
++++ SimpleFlight/omni_drones/__init__.py	2026-12-05 17:41:13.364823112 +0530
+@@ -24,7 +24,10 @@
+ import os
+ 
+ import torch
+-from omni.isaac.kit import SimulationApp
++try:
++    from omni.isaac.kit import SimulationApp  # only needed for Isaac Sim
++except ImportError:
++    SimulationApp = None
+ from tensordict import TensorDict
+ 
+ CONFIG_PATH = os.path.join(os.path.dirname(__file__), os.path.pardir, "cfg")
+diff -ru -x __pycache__ -x '*.egg-info' -x outputs -x h100_port -x 'eval_traj*' -x torch_sim -x '*_torch.py' /home/claude/src/sf/SimpleFlight-main/omni_drones/envs/__init__.py SimpleFlight/omni_drones/envs/__init__.py
+--- /home/claude/src/sf/SimpleFlight-main/omni_drones/envs/__init__.py	2025-06-11 19:49:21.000000000 +0530
++++ SimpleFlight/omni_drones/envs/__init__.py	2026-12-05 17:41:55.230782318 +0530
+@@ -21,5 +21,8 @@
+ # SOFTWARE.
+ 
+ 
+-from .single import Hover, Track
+-from .isaac_env import IsaacEnv
++try:  # Isaac Sim environments
++    from .single import Hover, Track
++    from .isaac_env import IsaacEnv
++except ImportError:
++    pass
+diff -ru -x __pycache__ -x '*.egg-info' -x outputs -x h100_port -x 'eval_traj*' -x torch_sim -x '*_torch.py' /home/claude/src/sf/SimpleFlight-main/omni_drones/envs/utils/__init__.py SimpleFlight/omni_drones/envs/utils/__init__.py
+--- /home/claude/src/sf/SimpleFlight-main/omni_drones/envs/utils/__init__.py	2025-06-11 19:49:21.000000000 +0530
++++ SimpleFlight/omni_drones/envs/utils/__init__.py	2026-12-05 17:42:03.245038071 +0530
+@@ -22,14 +22,22 @@
+ 
+ import typing
+ from typing import Dict, Any, Sequence, Union
+-import omni.isaac.core.utils.prims as prim_utils
+-import omni.physx.scripts.utils as script_utils
+-# import omni.kit.commands
+-import omni.usd.commands
+-from pxr import UsdGeom, Usd, UsdPhysics, Gf
++try:  # Isaac Sim only (obstacle helpers); not needed by the PyTorch simulator
++    import omni.isaac.core.utils.prims as prim_utils
++    import omni.physx.scripts.utils as script_utils
++    import omni.usd.commands
++    from pxr import UsdGeom, Usd, UsdPhysics, Gf
++except ImportError:
++    class _IsaacStub:  # lets type annotations in this file evaluate without Isaac Sim
++        def __getattr__(self, name):
++            return object
++    prim_utils = script_utils = UsdGeom = Usd = UsdPhysics = Gf = _IsaacStub()
+ 
+ import torch
+-import omni_drones.utils.kit as kit_utils
++try:
++    import omni_drones.utils.kit as kit_utils
++except ImportError:
++    kit_utils = None
+ 
+ from .chained_polynomial import ChainedPolynomial
+ from .pointed_star import NPointedStar
+diff -ru -x __pycache__ -x '*.egg-info' -x outputs -x h100_port -x 'eval_traj*' -x torch_sim -x '*_torch.py' /home/claude/src/sf/SimpleFlight-main/omni_drones/utils/torchrl/transforms.py SimpleFlight/omni_drones/utils/torchrl/transforms.py
+--- /home/claude/src/sf/SimpleFlight-main/omni_drones/utils/torchrl/transforms.py	2025-06-11 19:49:21.000000000 +0530
++++ SimpleFlight/omni_drones/utils/torchrl/transforms.py	2026-12-05 17:41:46.001443231 +0530
+@@ -21,7 +21,8 @@
+ # SOFTWARE.
+ 
+ 
+-from collections import Callable, defaultdict
++from collections import defaultdict
++from collections.abc import Callable
+ from typing import Any, Dict, Optional, Sequence, Union, Tuple
+ 
+ import torch
+Only in SimpleFlight/scripts: sim_action.pt
+Only in SimpleFlight/scripts: sim_rpy.pt
+Only in SimpleFlight/scripts: sim_state.pt

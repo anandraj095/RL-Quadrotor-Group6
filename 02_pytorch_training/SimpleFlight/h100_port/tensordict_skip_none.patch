@@ -1,0 +1,13 @@
+diff --git a/tensordict/nn/common.py b/tensordict/nn/common.py
+index af6c48a58b..fcdeef92dc 100644
+--- a/tensordict/nn/common.py
++++ b/tensordict/nn/common.py
+@@ -1111,7 +1111,7 @@ class TensorDictModule(TensorDictModuleBase):
+         if tensordict_out is None:
+             tensordict_out = tensordict
+         for _out_key, _tensor in zip(out_keys, tensors):
+-            if _out_key != "_":
++            if _out_key != "_" and _tensor is not None:  # SimpleFlight: policies may return None (e.g. entropy)
+                 tensordict_out.set(_out_key, _tensor)
+         return tensordict_out
+ 
