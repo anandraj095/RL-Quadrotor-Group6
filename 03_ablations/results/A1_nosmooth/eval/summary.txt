@@ -1,0 +1,8 @@
+gpurun: queued (position 1); waiting for a free GPU...
+gpurun: job 7104 on GPU(s) [1] [guaranteed] remaining budget 98.5h
+normal: [eval_torch] steps=1000 mean position error=0.0256 m  max=0.2990 m
+fast: [eval_torch] steps=1000 mean position error=0.0563 m  max=0.4931 m
+slow: [eval_torch] steps=1000 mean position error=0.0122 m  max=0.0928 m
+poly: [eval_torch] steps=1000 mean position error=0.0292 m  max=0.2991 m
+zigzag: [eval_torch] steps=1000 mean position error=0.0280 m  max=0.1596 m
+pentagram: [eval_torch] steps=1000 mean position error=0.0236 m  max=0.1117 m

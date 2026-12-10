@@ -1,0 +1,7 @@
+gpurun: job 7107 on GPU(s) [1] [guaranteed] remaining budget 87.82h
+normal: [eval_torch] steps=1000 mean position error=0.2875 m  max=0.4004 m
+fast: [eval_torch] steps=348 mean position error=0.5848 m  max=0.9659 m
+slow: [eval_torch] steps=1000 mean position error=0.2502 m  max=0.3165 m
+poly: [eval_torch] steps=1000 mean position error=0.3185 m  max=0.4213 m
+zigzag: [eval_torch] steps=1000 mean position error=0.3098 m  max=0.4584 m
+pentagram: [eval_torch] steps=1000 mean position error=0.2764 m  max=0.4042 m
