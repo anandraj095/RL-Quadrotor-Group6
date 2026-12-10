@@ -1,0 +1,43 @@
+gpurun: job 7127 on GPU(s) [1] [guaranteed] remaining budget 40.37h
+[eval_robust] deploy_x1.22: /home/rl-group6/projects/sf_ext/checkpoints/deploy.pt thrust_scale=1.22
+  kf=[0.7, 0.75, 0.82, 0.9, 1.0, 1.1] trajs=['slow', 'normal', 'fast'] reps=16 device=cuda:0
+  deploy_x1.22   slow kf=0.70  err=0.431/1.006 m nom=0.424(295) crash=1.00 flip=0.00 sat>0.85=95.7% cap=93.6% thr=0.895 z_off=-0.358
+  deploy_x1.22   slow kf=0.75  err=0.082/0.242 m nom=0.081(1000) crash=0.00 flip=0.00 sat>0.85=9.3% cap=0.6% thr=0.845 z_off=-0.075
+  deploy_x1.22   slow kf=0.82  err=0.020/0.248 m nom=0.019(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.1% thr=0.773 z_off=+0.006
+  deploy_x1.22   slow kf=0.90  err=0.155/0.210 m nom=0.153(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.705 z_off=+0.148
+  deploy_x1.22   slow kf=1.00  err=0.490/0.647 m nom=0.492(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.635 z_off=+0.477
+  deploy_x1.22   slow kf=1.10  err=0.470/1.006 m nom=0.459(150) crash=1.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.608 z_off=+0.438
+  deploy_x1.22 normal kf=0.70  err=0.487/1.013 m nom=0.460(146) crash=1.00 flip=0.00 sat>0.85=93.1% cap=91.7% thr=0.889 z_off=-0.329
+  deploy_x1.22 normal kf=0.75  err=0.111/0.561 m nom=0.099(1000) crash=0.00 flip=0.00 sat>0.85=83.4% cap=14.1% thr=0.866 z_off=-0.085
+  deploy_x1.22 normal kf=0.82  err=0.043/0.562 m nom=0.042(1000) crash=0.00 flip=0.00 sat>0.85=4.3% cap=2.1% thr=0.793 z_off=+0.006
+  deploy_x1.22 normal kf=0.90  err=0.151/0.489 m nom=0.149(1000) crash=0.00 flip=0.00 sat>0.85=1.9% cap=0.4% thr=0.726 z_off=+0.125
+  deploy_x1.22 normal kf=1.00  err=0.380/0.535 m nom=0.379(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.0% thr=0.660 z_off=+0.347
+  deploy_x1.22 normal kf=1.10  err=0.544/1.005 m nom=0.541(469) crash=1.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.627 z_off=+0.463
+  deploy_x1.22   fast kf=0.70  err=0.566/0.971 m nom=0.536(119) crash=1.00 flip=0.00 sat>0.85=91.9% cap=90.2% thr=0.886 z_off=-0.306
+  deploy_x1.22   fast kf=0.75  err=0.498/1.017 m nom=0.485(165) crash=1.00 flip=0.00 sat>0.85=94.4% cap=93.1% thr=0.891 z_off=-0.300
+  deploy_x1.22   fast kf=0.82  err=0.087/0.784 m nom=0.085(1000) crash=0.00 flip=0.00 sat>0.85=72.7% cap=56.2% thr=0.867 z_off=-0.022
+  deploy_x1.22   fast kf=0.90  err=0.136/0.712 m nom=0.131(1000) crash=0.00 flip=0.00 sat>0.85=32.0% cap=10.0% thr=0.809 z_off=+0.089
+  deploy_x1.22   fast kf=1.00  err=0.257/0.693 m nom=0.255(1000) crash=0.00 flip=0.00 sat>0.85=14.1% cap=5.4% thr=0.762 z_off=+0.191
+  deploy_x1.22   fast kf=1.10  err=0.462/1.013 m nom=0.412(1000) crash=0.69 flip=0.25 sat>0.85=28.6% cap=23.1% thr=0.759 z_off=+0.212
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/thrust_scale/robust_deploy_x1.22.csv
+[eval_robust] ours_x1.22: /home/rl-group6/projects/sf_ext/checkpoints/ours_final.pt thrust_scale=1.22
+  kf=[0.7, 0.75, 0.82, 0.9, 1.0, 1.1] trajs=['slow', 'normal', 'fast'] reps=16 device=cuda:0
+  ours_x1.22   slow kf=0.70  err=0.430/1.006 m nom=0.419(313) crash=1.00 flip=0.00 sat>0.85=95.8% cap=94.2% thr=0.893 z_off=-0.378
+  ours_x1.22   slow kf=0.75  err=0.065/0.225 m nom=0.063(1000) crash=0.00 flip=0.00 sat>0.85=9.3% cap=1.5% thr=0.845 z_off=-0.058
+  ours_x1.22   slow kf=0.82  err=0.023/0.217 m nom=0.023(1000) crash=0.00 flip=0.00 sat>0.85=0.3% cap=0.1% thr=0.773 z_off=+0.016
+  ours_x1.22   slow kf=0.90  err=0.107/0.177 m nom=0.106(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.704 z_off=+0.100
+  ours_x1.22   slow kf=1.00  err=0.216/0.233 m nom=0.216(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.634 z_off=+0.209
+  ours_x1.22   slow kf=1.10  err=0.346/0.383 m nom=0.347(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.577 z_off=+0.336
+  ours_x1.22 normal kf=0.70  err=0.471/0.979 m nom=0.449(142) crash=1.00 flip=0.00 sat>0.85=92.9% cap=91.9% thr=0.884 z_off=-0.349
+  ours_x1.22 normal kf=0.75  err=0.149/1.004 m nom=0.097(1000) crash=0.06 flip=0.00 sat>0.85=80.5% cap=23.6% thr=0.866 z_off=-0.120
+  ours_x1.22 normal kf=0.82  err=0.031/0.521 m nom=0.030(1000) crash=0.00 flip=0.00 sat>0.85=3.2% cap=2.7% thr=0.792 z_off=+0.003
+  ours_x1.22 normal kf=0.90  err=0.108/0.442 m nom=0.105(1000) crash=0.00 flip=0.00 sat>0.85=2.1% cap=1.7% thr=0.723 z_off=+0.086
+  ours_x1.22 normal kf=1.00  err=0.216/0.421 m nom=0.215(1000) crash=0.00 flip=0.00 sat>0.85=1.0% cap=0.3% thr=0.652 z_off=+0.197
+  ours_x1.22 normal kf=1.10  err=0.341/0.451 m nom=0.340(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.0% thr=0.594 z_off=+0.317
+  ours_x1.22   fast kf=0.70  err=0.548/0.947 m nom=0.520(115) crash=1.00 flip=0.00 sat>0.85=92.6% cap=91.2% thr=0.881 z_off=-0.325
+  ours_x1.22   fast kf=0.75  err=0.500/1.015 m nom=0.482(158) crash=1.00 flip=0.00 sat>0.85=95.0% cap=94.1% thr=0.888 z_off=-0.316
+  ours_x1.22   fast kf=0.82  err=0.087/0.759 m nom=0.083(1000) crash=0.00 flip=0.00 sat>0.85=57.0% cap=32.8% thr=0.857 z_off=-0.030
+  ours_x1.22   fast kf=0.90  err=0.098/0.696 m nom=0.095(1000) crash=0.00 flip=0.00 sat>0.85=14.6% cap=2.3% thr=0.789 z_off=+0.042
+  ours_x1.22   fast kf=1.00  err=0.168/0.677 m nom=0.167(1000) crash=0.00 flip=0.00 sat>0.85=2.9% cap=1.2% thr=0.723 z_off=+0.116
+  ours_x1.22   fast kf=1.10  err=0.254/0.687 m nom=0.253(1000) crash=0.00 flip=0.00 sat>0.85=1.7% cap=0.4% thr=0.676 z_off=+0.180
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/thrust_scale/robust_ours_x1.22.csv

@@ -1,0 +1,345 @@
+wandb: Tracking run with wandb version 0.15.12
+wandb: W&B syncing is set to `offline` in this directory.  
+wandb: Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+task:
+  env:
+    num_envs: 256
+    env_spacing: 8
+    max_episode_length: 1000
+    min_episode_length: 50
+  sim:
+    dt: 0.01
+    substeps: 1
+    gravity:
+    - 0
+    - 0
+    - -9.81
+    replicate_physics: false
+    use_flatcache: true
+    use_gpu_pipeline: true
+    device: cpu
+    solver_type: 1
+    use_gpu: true
+    bounce_threshold_velocity: 0.2
+    friction_offset_threshold: 0.04
+    friction_correlation_distance: 0.025
+    enable_stabilization: true
+    gpu_max_rigid_contact_count: 524288
+    gpu_max_rigid_patch_count: 163840
+    gpu_found_lost_pairs_capacity: 4194304
+    gpu_found_lost_aggregate_pairs_capacity: 33554432
+    gpu_total_aggregate_pairs_capacity: 4194304
+    gpu_max_soft_body_contacts: 1048576
+    gpu_max_particle_contacts: 1048576
+    gpu_heap_capacity: 67108864
+    gpu_temp_buffer_capacity: 16777216
+    gpu_max_num_partitions: 8
+  name: Track
+  drone_model: Crazyflie
+  force_sensor: false
+  time_encoding: false
+  wind: false
+  latency: false
+  latency_step: 1
+  random_latency: true
+  reset_thres: 1.0
+  future_traj_steps: 10
+  time_encoding_dim: 4
+  use_eval: 0
+  eval_traj: normal
+  use_rotor2critic: 0
+  use_action_history: false
+  action_history_step: 5
+  use_ab_wolrd_pos: false
+  reward_up_weight: 1.0
+  reward_spin_weight: 1.0
+  reward_acc_weight_init: 0.0
+  reward_acc_weight_lr: 0.0005
+  reward_acc_max: 0.0
+  reward_jerk_weight_init: 0.0
+  reward_jerk_weight_lr: 0.0005
+  reward_jerk_max: 0.0
+  reward_snap_weight_init: 0.0
+  reward_snap_weight_lr: 0.0005
+  reward_snap_max: 0.0
+  reward_action_smoothness_weight_init: 2.0
+  reward_action_smoothness_weight_lr: 0.0005
+  reward_smoothness_max: 2.0
+  reward_action_norm_weight_init: 0.0
+  reward_action_norm_weight_lr: 0.0001
+  reward_norm_max: 0.0
+  reward_distance_scale: 5.0
+  action_transform: PIDrate
+  randomization:
+    drone:
+      train:
+        kf_scale:
+        - 0.7
+        - 1.15
+        tau_scale:
+        - 0.8
+        - 1.2
+        mass_scale:
+        - 0.95
+        - 1.1
+  history_k: 10
+algo:
+  name: mappo
+  train_every: 64
+  num_minibatches: 16
+  ppo_epochs: 4
+  clip_param: 0.1
+  entropy_coef: 0
+  gae_lambda: 0.95
+  gamma: 0.995
+  max_grad_norm: 10.0
+  normalize_advantages: true
+  reward_weights: null
+  share_actor: true
+  critic_input: state
+  actor:
+    lr: 0.0005
+    lr_scheduler: null
+    lr_scheduler_kwargs: null
+    hidden_units:
+    - 256
+    - 256
+    - 256
+    layer_norm: true
+    weight_decay: 0.0
+    gain: 0.01
+    vision_encoder: MobileNetV3Small
+    attn_encoder: PartialAttentionEncoder
+    use_orthogonal: true
+    tanh: false
+  critic:
+    num_critics: 1
+    value_norm:
+      class: ValueNorm1
+      kwargs:
+        beta: 0.995
+    lr: 0.0005
+    lr_scheduler: null
+    lr_scheduler_kwargs: null
+    hidden_units:
+    - 256
+    - 256
+    - 256
+    layer_norm: true
+    weight_decay: 0.0
+    gain: 0.01
+    use_huber_loss: true
+    huber_delta: 10
+    vision_encoder: MobileNetV3Small
+    attn_encoder: PartialAttentionEncoder
+    use_feature_normalization: true
+    use_orthogonal: true
+headless: true
+use_local_usd: false
+sim:
+  dt: 0.01
+  substeps: 1
+  gravity:
+  - 0
+  - 0
+  - -9.81
+  replicate_physics: false
+  use_flatcache: true
+  use_gpu_pipeline: true
+  device: cpu
+  solver_type: 1
+  use_gpu: true
+  bounce_threshold_velocity: 0.2
+  friction_offset_threshold: 0.04
+  friction_correlation_distance: 0.025
+  enable_stabilization: true
+  gpu_max_rigid_contact_count: 524288
+  gpu_max_rigid_patch_count: 163840
+  gpu_found_lost_pairs_capacity: 4194304
+  gpu_found_lost_aggregate_pairs_capacity: 33554432
+  gpu_total_aggregate_pairs_capacity: 4194304
+  gpu_max_soft_body_contacts: 1048576
+  gpu_max_particle_contacts: 1048576
+  gpu_heap_capacity: 67108864
+  gpu_temp_buffer_capacity: 16777216
+  gpu_max_num_partitions: 8
+env:
+  num_envs: 256
+  env_spacing: 8
+  max_episode_length: 1000
+  min_episode_length: 50
+model_dir: null
+total_frames: 9000000000
+max_iters: 1
+eval_interval: -1
+save_interval: 1
+seed: 0
+viewer:
+  resolution:
+  - 960
+  - 720
+  eye:
+  - 0.0
+  - 2.0
+  - 2.5
+  lookat:
+  - 0.0
+  - 0.0
+  - 1.0
+wandb:
+  group: Track
+  run_name: smokeB
+  job_type: train
+  entity: null
+  project: sim2real
+  mode: offline
+  run_id: null
+  monitor_gym: true
+  tags: null
+actor_freeze_iters: 1
+init_from: /home/rl-group6/projects/sf_ext/checkpoints/versionA_final.pt
+
+[2026-12-08 12:16:42,696][root][INFO] - TorchCrazyflie: mass=0.03250 kg, inertia=[1.4313600331661291e-05, 1.4313600331661291e-05, 2.2327199985738844e-05]
+UnboundedContinuousTensorSpec(
+    shape=torch.Size([256, 1, 112]),
+    space=None,
+    device=cpu,
+    dtype=torch.float32,
+    domain=continuous)
+UnboundedContinuousTensorSpec(
+    shape=torch.Size([256, 1, 4]),
+    space=None,
+    device=cpu,
+    dtype=torch.float32,
+    domain=continuous)
+[sf_ext] init_from /home/rl-group6/projects/sf_ext/checkpoints/versionA_final.pt: copied 17 actor tensors, new [('module', 'encoder', 'hist_scale'), ('module', 'encoder', 'hist', '0', 'weight'), ('module', 'encoder', 'hist', '0', 'bias'), ('module', 'encoder', 'hist', '2', 'weight'), ('module', 'encoder', 'hist', '2', 'bias'), ('module', 'encoder', 'hist', '4', 'weight'), ('module', 'encoder', 'hist', '4', 'bias')]
+[sf_ext] actor_freeze_iters=1 randomization={'drone': {'train': {'kf_scale': [0.7, 1.15], 'tau_scale': [0.8, 1.2], 'mass_scale': [0.95, 1.1]}}}
+0it [00:00, ?it/s]/home/rl-group6/miniconda3/envs/simpleflight/lib/python3.10/site-packages/torch/_functorch/deprecated.py:58: UserWarning: We've integrated functorch into PyTorch. As the final step of the integration, functorch.vmap is deprecated as of PyTorch 2.0 and will be deleted in a future version of PyTorch >= 2.3. Please use torch.vmap instead; see the PyTorch 2.0 release notes and/or the torch.func migration guide for more details https://pytorch.org/docs/master/func.migrating.html
+  warn_deprecated('vmap', 'torch.vmap')
+[2026-12-08 12:18:17,315][root][INFO] - Save checkpoint to outputs/smokeB/12-08_12-16/wandb/offline-run-20261208_121640-viy4pl9x/files/checkpoint_16384.pt
+0it [01:31, ?it/s, rollout_fps=559, frames=16384]0it [01:31, ?it/s, rollout_fps=559, frames=16384]
+rollout_fps: 559.0853241369357
+actor_frozen: 1.0
+drone/ESS: 1.0
+drone/actor_grad_norm: 38.49171829223633
+drone/critic_grad_norm: 0.15223591029644012
+drone/entropy: -9.908013343811035
+drone/explained_var: 0.9850143194198608
+drone/policy_loss: -9.313225746154785e-10
+drone/value_loss: 0.010369863361120224
+drone/advantages_mean: 0.7714452147483826
+drone/advantages_std: 92.65924835205078
+drone/action_norm: 1.1919035911560059
+drone/value_running_mean: 1765.9027099609375
+
+[2026-12-08 12:18:17,321][root][INFO] - Final Eval at 16384 steps.
+  0%|          | 0/1000 [00:00<?, ?it/s]  0%|          | 2/1000 [00:01<14:35,  1.14it/s]  0%|          | 4/1000 [00:02<08:49,  1.88it/s]  1%|          | 6/1000 [00:02<06:57,  2.38it/s]  1%|          | 8/1000 [00:03<06:03,  2.73it/s]  1%|          | 10/1000 [00:04<05:32,  2.98it/s]  1%|          | 12/1000 [00:04<05:14,  3.14it/s]  1%|▏         | 14/1000 [00:05<05:03,  3.25it/s]  2%|▏         | 16/1000 [00:05<04:57,  3.31it/s]  2%|▏         | 18/1000 [00:06<04:51,  3.37it/s]  2%|▏         | 20/1000 [00:06<04:47,  3.41it/s]  2%|▏         | 22/1000 [00:07<04:44,  3.44it/s]  2%|▏         | 24/1000 [00:07<04:33,  3.57it/s]  3%|▎         | 26/1000 [00:08<04:33,  3.56it/s]  3%|▎         | 28/1000 [00:09<04:34,  3.54it/s]  3%|▎         | 30/1000 [00:09<04:33,  3.54it/s]  3%|▎         | 32/1000 [00:11<07:38,  2.11it/s]  3%|▎         | 34/1000 [00:12<06:40,  2.41it/s]  4%|▎         | 36/1000 [00:14<09:19,  1.72it/s]  4%|▍         | 38/1000 [00:14<07:53,  2.03it/s]  4%|▍         | 40/1000 [00:16<10:12,  1.57it/s]  4%|▍         | 42/1000 [00:18<11:54,  1.34it/s]  4%|▍         | 44/1000 [00:21<16:19,  1.02s/it]  5%|▍         | 46/1000 [00:22<12:46,  1.24it/s]  5%|▍         | 48/1000 [00:24<13:35,  1.17it/s]  5%|▌         | 50/1000 [00:26<14:07,  1.12it/s]  5%|▌         | 52/1000 [00:26<11:10,  1.41it/s]  5%|▌         | 54/1000 [00:27<09:09,  1.72it/s]  6%|▌         | 56/1000 [00:28<07:44,  2.03it/s]  6%|▌         | 58/1000 [00:28<06:44,  2.33it/s]  6%|▌         | 60/1000 [00:29<05:54,  2.65it/s]  6%|▌         | 62/1000 [00:29<05:31,  2.83it/s]  6%|▋         | 64/1000 [00:30<05:03,  3.08it/s]  7%|▋         | 66/1000 [00:30<04:47,  3.25it/s]  7%|▋         | 68/1000 [00:31<04:38,  3.35it/s]  7%|▋         | 70/1000 [00:31<04:34,  3.39it/s]  7%|▋         | 72/1000 [00:32<04:31,  3.41it/s]  7%|▋         | 74/1000 [00:33<04:28,  3.44it/s]  8%|▊         | 76/1000 [00:33<04:24,  3.49it/s]  8%|▊         | 78/1000 [00:34<04:22,  3.51it/s]  8%|▊         | 80/1000 [00:34<04:15,  3.60it/s]  8%|▊         | 82/1000 [00:35<04:13,  3.62it/s]  8%|▊         | 84/1000 [00:35<04:12,  3.63it/s]  9%|▊         | 86/1000 [00:36<04:14,  3.59it/s]  9%|▉         | 88/1000 [00:38<07:22,  2.06it/s]  9%|▉         | 90/1000 [00:41<12:52,  1.18it/s]  9%|▉         | 92/1000 [00:42<10:15,  1.47it/s]  9%|▉         | 94/1000 [00:42<08:22,  1.80it/s] 10%|▉         | 96/1000 [00:43<07:06,  2.12it/s] 10%|▉         | 98/1000 [00:43<06:13,  2.42it/s] 10%|█         | 100/1000 [00:45<08:42,  1.72it/s] 10%|█         | 102/1000 [00:46<07:21,  2.03it/s] 10%|█         | 104/1000 [00:46<06:22,  2.34it/s] 11%|█         | 106/1000 [00:48<08:49,  1.69it/s] 11%|█         | 108/1000 [00:49<07:25,  2.00it/s] 11%|█         | 110/1000 [00:50<06:27,  2.30it/s] 11%|█         | 112/1000 [00:51<08:46,  1.69it/s] 11%|█▏        | 114/1000 [00:52<07:26,  1.98it/s] 12%|█▏        | 116/1000 [00:53<06:27,  2.28it/s] 12%|█▏        | 118/1000 [00:53<05:46,  2.55it/s] 12%|█▏        | 120/1000 [00:55<08:30,  1.72it/s] 12%|█▏        | 122/1000 [00:59<13:14,  1.11it/s] 12%|█▏        | 124/1000 [01:00<13:25,  1.09it/s] 13%|█▎        | 126/1000 [01:02<13:37,  1.07it/s] 13%|█▎        | 128/1000 [01:03<10:45,  1.35it/s] 13%|█▎        | 130/1000 [01:05<11:42,  1.24it/s] 13%|█▎        | 132/1000 [01:05<09:24,  1.54it/s] 13%|█▎        | 134/1000 [01:07<10:51,  1.33it/s] 14%|█▎        | 136/1000 [01:11<14:50,  1.03s/it] 14%|█▍        | 138/1000 [01:13<14:29,  1.01s/it] 14%|█▍        | 140/1000 [01:13<11:18,  1.27it/s] 14%|█▍        | 142/1000 [01:14<09:06,  1.57it/s] 14%|█▍        | 144/1000 [01:16<10:34,  1.35it/s] 15%|█▍        | 146/1000 [01:18<11:30,  1.24it/s] 15%|█▍        | 148/1000 [01:18<09:16,  1.53it/s] 15%|█▌        | 150/1000 [01:20<10:34,  1.34it/s] 15%|█▌        | 152/1000 [01:23<12:55,  1.09it/s] 15%|█▌        | 154/1000 [01:23<10:09,  1.39it/s] 16%|█▌        | 156/1000 [01:24<08:11,  1.72it/s] 16%|█▌        | 158/1000 [01:25<06:54,  2.03it/s] 16%|█▌        | 160/1000 [01:25<06:00,  2.33it/s] 16%|█▌        | 162/1000 [01:28<11:08,  1.25it/s] 16%|█▋        | 164/1000 [01:29<09:00,  1.55it/s] 17%|█▋        | 166/1000 [01:30<07:27,  1.86it/s] 17%|█▋        | 168/1000 [01:31<09:15,  1.50it/s] 17%|█▋        | 170/1000 [01:35<13:18,  1.04it/s] 17%|█▋        | 172/1000 [01:37<13:12,  1.04it/s] 17%|█▋        | 174/1000 [01:39<13:13,  1.04it/s] 18%|█▊        | 176/1000 [01:39<10:21,  1.33it/s] 18%|█▊        | 178/1000 [01:41<11:07,  1.23it/s] 18%|█▊        | 180/1000 [01:42<08:56,  1.53it/s] 18%|█▊        | 182/1000 [01:42<07:23,  1.85it/s] 18%|█▊        | 184/1000 [01:43<06:19,  2.15it/s] 19%|█▊        | 186/1000 [01:45<08:17,  1.64it/s] 19%|█▉        | 188/1000 [01:45<06:57,  1.94it/s] 19%|█▉        | 190/1000 [01:46<05:59,  2.25it/s] 19%|█▉        | 192/1000 [01:46<05:19,  2.53it/s] 19%|█▉        | 194/1000 [01:48<07:41,  1.75it/s] 20%|█▉        | 196/1000 [01:49<06:29,  2.06it/s] 20%|█▉        | 198/1000 [01:49<05:40,  2.36it/s] 20%|██        | 200/1000 [01:51<07:50,  1.70it/s] 20%|██        | 202/1000 [01:53<09:25,  1.41it/s] 20%|██        | 204/1000 [01:54<07:42,  1.72it/s] 21%|██        | 206/1000 [01:56<09:15,  1.43it/s] 21%|██        | 208/1000 [01:58<10:17,  1.28it/s] 21%|██        | 210/1000 [02:00<10:59,  1.20it/s] 21%|██        | 212/1000 [02:00<08:46,  1.50it/s] 21%|██▏       | 214/1000 [02:01<07:14,  1.81it/s] 22%|██▏       | 216/1000 [02:01<06:09,  2.12it/s] 22%|██▏       | 218/1000 [02:02<05:24,  2.41it/s] 22%|██▏       | 220/1000 [02:03<04:51,  2.68it/s] 22%|██▏       | 222/1000 [02:05<07:11,  1.80it/s] 22%|██▏       | 224/1000 [02:05<05:40,  2.28it/s] 23%|██▎       | 228/1000 [02:05<03:12,  4.02it/s] 24%|██▍       | 238/1000 [02:05<01:19,  9.54it/s] 25%|██▍       | 248/1000 [02:05<00:45, 16.45it/s] 26%|██▌       | 256/1000 [02:05<00:34, 21.75it/s] 26%|██▋       | 264/1000 [02:06<00:27, 27.15it/s] 27%|██▋       | 270/1000 [02:06<00:23, 30.66it/s] 28%|██▊       | 280/1000 [02:06<00:17, 41.22it/s] 29%|██▉       | 288/1000 [02:06<00:16, 44.48it/s] 30%|██▉       | 298/1000 [02:06<00:12, 54.71it/s] 31%|███       | 306/1000 [02:06<00:12, 54.29it/s] 31%|███▏      | 314/1000 [02:06<00:12, 54.26it/s] 32%|███▏      | 324/1000 [02:06<00:10, 62.86it/s] 33%|███▎      | 334/1000 [02:07<00:09, 69.23it/s] 34%|███▍      | 344/1000 [02:07<00:08, 74.78it/s] 35%|███▌      | 352/1000 [02:07<00:10, 59.70it/s] 36%|███▌      | 362/1000 [02:07<00:09, 67.28it/s] 37%|███▋      | 372/1000 [02:07<00:09, 63.84it/s] 38%|███▊      | 380/1000 [02:07<00:10, 61.14it/s] 39%|███▉      | 388/1000 [02:07<00:10, 58.82it/s] 40%|███▉      | 398/1000 [02:08<00:09, 65.75it/s] 41%|████      | 406/1000 [02:08<00:10, 56.34it/s] 42%|████▏     | 416/1000 [02:08<00:09, 64.29it/s] 43%|████▎     | 426/1000 [02:08<00:08, 70.24it/s] 44%|████▎     | 436/1000 [02:08<00:07, 74.61it/s] 44%|████▍     | 444/1000 [02:08<00:10, 55.19it/s] 45%|████▌     | 454/1000 [02:08<00:08, 62.29it/s] 46%|████▌     | 462/1000 [02:09<00:10, 53.34it/s] 47%|████▋     | 472/1000 [02:09<00:08, 61.55it/s] 48%|████▊     | 482/1000 [02:09<00:07, 68.30it/s] 49%|████▉     | 492/1000 [02:09<00:06, 73.88it/s] 50%|█████     | 502/1000 [02:09<00:07, 67.71it/s] 51%|█████     | 512/1000 [02:09<00:06, 73.12it/s] 52%|█████▏    | 520/1000 [02:09<00:07, 66.58it/s] 53%|█████▎    | 530/1000 [02:10<00:06, 72.30it/s] 54%|█████▍    | 540/1000 [02:10<00:06, 67.34it/s] 55%|█████▍    | 548/1000 [02:10<00:07, 63.20it/s] 56%|█████▌    | 558/1000 [02:10<00:06, 69.68it/s] 57%|█████▋    | 566/1000 [02:10<00:06, 63.93it/s] 58%|█████▊    | 576/1000 [02:10<00:06, 62.33it/s] 58%|█████▊    | 584/1000 [02:11<00:07, 52.88it/s] 59%|█████▉    | 594/1000 [02:11<00:06, 60.93it/s] 60%|██████    | 604/1000 [02:11<00:05, 68.15it/s] 61%|██████▏   | 614/1000 [02:11<00:05, 73.12it/s] 62%|██████▏   | 624/1000 [02:11<00:04, 77.25it/s] 63%|██████▎   | 634/1000 [02:11<00:05, 69.84it/s] 64%|██████▍   | 644/1000 [02:11<00:04, 73.45it/s] 65%|██████▌   | 654/1000 [02:11<00:04, 77.60it/s] 66%|██████▋   | 664/1000 [02:11<00:04, 81.38it/s] 67%|██████▋   | 674/1000 [02:12<00:04, 73.24it/s] 68%|██████▊   | 684/1000 [02:12<00:04, 77.49it/s] 69%|██████▉   | 694/1000 [02:12<00:03, 80.57it/s] 70%|███████   | 704/1000 [02:12<00:03, 83.45it/s] 71%|███████▏  | 714/1000 [02:12<00:03, 84.35it/s] 72%|███████▏  | 724/1000 [02:12<00:03, 86.23it/s] 73%|███████▎  | 734/1000 [02:12<00:03, 87.82it/s] 74%|███████▍  | 744/1000 [02:12<00:02, 88.77it/s] 75%|███████▌  | 754/1000 [02:13<00:03, 70.23it/s] 76%|███████▋  | 764/1000 [02:13<00:03, 75.30it/s] 77%|███████▋  | 774/1000 [02:13<00:02, 79.70it/s] 78%|███████▊  | 784/1000 [02:13<00:02, 82.72it/s] 79%|███████▉  | 794/1000 [02:13<00:02, 83.82it/s] 80%|████████  | 804/1000 [02:13<00:02, 86.01it/s] 81%|████████▏ | 814/1000 [02:13<00:02, 76.29it/s] 82%|████████▏ | 824/1000 [02:13<00:02, 80.05it/s] 83%|████████▎ | 834/1000 [02:14<00:02, 82.67it/s] 84%|████████▍ | 844/1000 [02:14<00:01, 84.99it/s] 85%|████████▌ | 854/1000 [02:14<00:01, 86.86it/s] 86%|████████▋ | 864/1000 [02:14<00:01, 86.67it/s] 87%|████████▋ | 874/1000 [02:14<00:01, 87.49it/s] 88%|████████▊ | 884/1000 [02:14<00:01, 87.17it/s] 89%|████████▉ | 894/1000 [02:14<00:01, 88.04it/s] 90%|█████████ | 904/1000 [02:14<00:01, 89.03it/s] 91%|█████████▏| 914/1000 [02:14<00:00, 89.82it/s] 92%|█████████▏| 924/1000 [02:15<00:00, 88.84it/s] 93%|█████████▎| 934/1000 [02:15<00:00, 89.09it/s] 94%|█████████▍| 944/1000 [02:15<00:00, 90.00it/s] 95%|█████████▌| 954/1000 [02:15<00:00, 91.01it/s] 96%|█████████▋| 964/1000 [02:15<00:00, 88.56it/s] 97%|█████████▋| 974/1000 [02:15<00:00, 87.85it/s] 98%|█████████▊| 984/1000 [02:16<00:00, 50.50it/s] 99%|█████████▉| 992/1000 [02:16<00:00, 51.99it/s]100%|██████████| 1000/1000 [02:17<00:00,  7.28it/s]
+[2026-12-08 12:20:34,620][root][INFO] - Save checkpoint to outputs/smokeB/12-08_12-16/wandb/offline-run-20261208_121640-viy4pl9x/files/checkpoint_final.pt
+wandb: WARNING Symlinked 2 files into the W&B run directory, call wandb.save again to sync new files.
+wandb: Waiting for W&B process to finish... (success).
+wandb: 
+wandb: Run history:
+wandb:                              actor_frozen ▁
+wandb:                                 drone/ESS ▁
+wandb:                         drone/action_norm ▁
+wandb:                     drone/actor_grad_norm ▁
+wandb:                     drone/advantages_mean ▁
+wandb:                      drone/advantages_std ▁
+wandb:                    drone/critic_grad_norm ▁
+wandb:                             drone/entropy ▁
+wandb:                       drone/explained_var ▁
+wandb:                         drone/policy_loss ▁
+wandb:                          drone/value_loss ▁
+wandb:                  drone/value_running_mean ▁
+wandb:                                env_frames ▁▁
+wandb:        eval/stats.action_error_order1_max ▁
+wandb:       eval/stats.action_error_order1_mean ▁
+wandb:        eval/stats.action_error_order2_max ▁
+wandb:       eval/stats.action_error_order2_mean ▁
+wandb:                  eval/stats.angular_a_max ▁
+wandb:                 eval/stats.angular_a_mean ▁
+wandb:               eval/stats.angular_jerk_max ▁
+wandb:              eval/stats.angular_jerk_mean ▁
+wandb:                  eval/stats.angular_v_max ▁
+wandb:                 eval/stats.angular_v_mean ▁
+wandb:                    eval/stats.drone_state ▁
+wandb:                    eval/stats.episode_len ▁
+wandb:                   eval/stats.linear_a_max ▁
+wandb:                  eval/stats.linear_a_mean ▁
+wandb:                eval/stats.linear_jerk_max ▁
+wandb:               eval/stats.linear_jerk_mean ▁
+wandb:                eval/stats.linear_snap_max ▁
+wandb:               eval/stats.linear_snap_mean ▁
+wandb:                   eval/stats.linear_v_max ▁
+wandb:                  eval/stats.linear_v_mean ▁
+wandb:                      eval/stats.obs_range ▁
+wandb:                         eval/stats.return ▁
+wandb:                     eval/stats.reward_acc ▁
+wandb:             eval/stats.reward_action_norm ▁
+wandb:       eval/stats.reward_action_norm_scale ▁
+wandb:       eval/stats.reward_action_smoothness ▁
+wandb: eval/stats.reward_action_smoothness_scale ▁
+wandb:                    eval/stats.reward_jerk ▁
+wandb:                     eval/stats.reward_pos ▁
+wandb:                    eval/stats.reward_spin ▁
+wandb:                      eval/stats.reward_up ▁
+wandb:                 eval/stats.smoothness_max ▁
+wandb:                eval/stats.smoothness_mean ▁
+wandb:                 eval/stats.tracking_error ▁
+wandb:             eval/stats.tracking_error_ema ▁
+wandb:                               rollout_fps ▁
+wandb: 
+wandb: Run summary:
+wandb:                              actor_frozen 1.0
+wandb:                                 drone/ESS 1.0
+wandb:                         drone/action_norm 1.1919
+wandb:                     drone/actor_grad_norm 38.49172
+wandb:                     drone/advantages_mean 0.77145
+wandb:                      drone/advantages_std 92.65925
+wandb:                    drone/critic_grad_norm 0.15224
+wandb:                             drone/entropy -9.90801
+wandb:                       drone/explained_var 0.98501
+wandb:                         drone/policy_loss -0.0
+wandb:                          drone/value_loss 0.01037
+wandb:                  drone/value_running_mean 1765.90271
+wandb:                                env_frames 16384
+wandb:        eval/stats.action_error_order1_max 1.0995
+wandb:       eval/stats.action_error_order1_mean 2.68284
+wandb:        eval/stats.action_error_order2_max 0.0
+wandb:       eval/stats.action_error_order2_mean 0.0
+wandb:                  eval/stats.angular_a_max 114.81452
+wandb:                 eval/stats.angular_a_mean 573.82025
+wandb:               eval/stats.angular_jerk_max 10567.94531
+wandb:              eval/stats.angular_jerk_mean 98933.17188
+wandb:                  eval/stats.angular_v_max 3.23865
+wandb:                 eval/stats.angular_v_mean 160.50723
+wandb:                    eval/stats.drone_state 0.07857
+wandb:                    eval/stats.episode_len 942.05469
+wandb:                   eval/stats.linear_a_max 6.35347
+wandb:                  eval/stats.linear_a_mean 281.41528
+wandb:                eval/stats.linear_jerk_max 587.77374
+wandb:               eval/stats.linear_jerk_mean 4807.2793
+wandb:                eval/stats.linear_snap_max 58357.27734
+wandb:               eval/stats.linear_snap_mean 308207.28125
+wandb:                   eval/stats.linear_v_max 2.17794
+wandb:                  eval/stats.linear_v_mean 199.49435
+wandb:                      eval/stats.obs_range 1.18309
+wandb:                         eval/stats.return 10704.26172
+wandb:                     eval/stats.reward_acc 0.0
+wandb:             eval/stats.reward_action_norm 0.0
+wandb:       eval/stats.reward_action_norm_scale 0.0
+wandb:       eval/stats.reward_action_smoothness 341.34344
+wandb: eval/stats.reward_action_smoothness_scale 2.0
+wandb:                    eval/stats.reward_jerk 0.0
+wandb:                     eval/stats.reward_pos 811.39099
+wandb:                    eval/stats.reward_spin 405.49051
+wandb:                      eval/stats.reward_up 404.17331
+wandb:                 eval/stats.smoothness_max 0.15756
+wandb:                eval/stats.smoothness_mean 0.44015
+wandb:                 eval/stats.tracking_error -12.15768
+wandb:             eval/stats.tracking_error_ema 0.04858
+wandb:                               rollout_fps 559.08532
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync outputs/smokeB/12-08_12-16/wandb/offline-run-20261208_121640-viy4pl9x
+wandb: Find logs at: outputs/smokeB/12-08_12-16/wandb/offline-run-20261208_121640-viy4pl9x/logs

@@ -1,0 +1,76 @@
+gpurun: job 7132 on GPU(s) [1] [guaranteed] remaining budget 38.1h
+[eval_robust] ours_x1.271: /home/rl-group6/projects/sf_ext/checkpoints/ours_final.pt thrust_scale=1.271
+  kf=[0.78, 0.82, 0.86] trajs=['zigzag', 'P0.5', 'P1.0', 'poly'] reps=16 device=cuda:0
+  ours_x1.271 zigzag kf=0.78  err=0.048/0.269 m nom=0.041(1000) crash=0.00 flip=0.00 sat>0.85=38.2% cap=16.9% thr=0.844 z_off=-0.016
+  ours_x1.271 zigzag kf=0.82  err=0.056/0.220 m nom=0.054(1000) crash=0.00 flip=0.00 sat>0.85=10.3% cap=3.2% thr=0.800 z_off=+0.032
+  ours_x1.271 zigzag kf=0.86  err=0.089/0.254 m nom=0.089(1000) crash=0.00 flip=0.00 sat>0.85=4.4% cap=0.7% thr=0.765 z_off=+0.072
+  ours_x1.271   P0.5 kf=0.78  err=0.022/0.246 m nom=0.021(1000) crash=0.00 flip=0.00 sat>0.85=2.2% cap=0.8% thr=0.816 z_off=+0.005
+  ours_x1.271   P0.5 kf=0.82  err=0.059/0.234 m nom=0.058(1000) crash=0.00 flip=0.00 sat>0.85=1.1% cap=0.8% thr=0.776 z_off=+0.048
+  ours_x1.271   P0.5 kf=0.86  err=0.100/0.206 m nom=0.101(1000) crash=0.00 flip=0.00 sat>0.85=0.3% cap=0.1% thr=0.740 z_off=+0.093
+  ours_x1.271   P1.0 kf=0.78  err=0.032/0.246 m nom=0.031(1000) crash=0.00 flip=0.00 sat>0.85=23.7% cap=0.8% thr=0.830 z_off=-0.002
+  ours_x1.271   P1.0 kf=0.82  err=0.057/0.234 m nom=0.056(1000) crash=0.00 flip=0.00 sat>0.85=1.1% cap=0.8% thr=0.790 z_off=+0.038
+  ours_x1.271   P1.0 kf=0.86  err=0.094/0.206 m nom=0.094(1000) crash=0.00 flip=0.00 sat>0.85=0.3% cap=0.1% thr=0.754 z_off=+0.081
+  ours_x1.271   poly kf=0.78  err=0.257/1.013 m nom=0.027(1000) crash=0.38 flip=0.00 sat>0.85=53.9% cap=42.5% thr=0.855 z_off=-0.155
+  ours_x1.271   poly kf=0.82  err=0.068/0.785 m nom=0.070(1000) crash=0.00 flip=0.00 sat>0.85=11.9% cap=6.8% thr=0.802 z_off=+0.025
+  ours_x1.271   poly kf=0.86  err=0.116/0.895 m nom=0.115(1000) crash=0.00 flip=0.00 sat>0.85=7.9% cap=5.5% thr=0.768 z_off=+0.063
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/shapes/robust_ours_x1.271.csv
+[eval_robust] deploy_x1.22: /home/rl-group6/projects/sf_ext/checkpoints/deploy.pt thrust_scale=1.22
+  kf=[0.78, 0.82, 0.86] trajs=['zigzag', 'P0.5', 'P1.0', 'poly'] reps=16 device=cuda:0
+  deploy_x1.22 zigzag kf=0.78  err=0.071/0.250 m nom=0.070(1000) crash=0.00 flip=0.00 sat>0.85=41.0% cap=20.3% thr=0.847 z_off=-0.051
+  deploy_x1.22 zigzag kf=0.82  err=0.042/0.230 m nom=0.035(1000) crash=0.00 flip=0.00 sat>0.85=12.7% cap=4.2% thr=0.802 z_off=+0.001
+  deploy_x1.22 zigzag kf=0.86  err=0.072/0.222 m nom=0.072(1000) crash=0.00 flip=0.00 sat>0.85=6.0% cap=1.6% thr=0.768 z_off=+0.051
+  deploy_x1.22   P0.5 kf=0.78  err=0.055/0.239 m nom=0.055(1000) crash=0.00 flip=0.00 sat>0.85=3.5% cap=0.0% thr=0.816 z_off=-0.045
+  deploy_x1.22   P0.5 kf=0.82  err=0.025/0.246 m nom=0.024(1000) crash=0.00 flip=0.00 sat>0.85=0.2% cap=0.0% thr=0.777 z_off=+0.005
+  deploy_x1.22   P0.5 kf=0.86  err=0.075/0.228 m nom=0.075(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.741 z_off=+0.066
+  deploy_x1.22   P1.0 kf=0.78  err=0.058/0.239 m nom=0.058(1000) crash=0.00 flip=0.00 sat>0.85=25.2% cap=0.8% thr=0.831 z_off=-0.042
+  deploy_x1.22   P1.0 kf=0.82  err=0.038/0.246 m nom=0.037(1000) crash=0.00 flip=0.00 sat>0.85=1.3% cap=0.0% thr=0.791 z_off=+0.004
+  deploy_x1.22   P1.0 kf=0.86  err=0.074/0.228 m nom=0.074(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.755 z_off=+0.058
+  deploy_x1.22   poly kf=0.78  err=0.295/1.014 m nom=0.058(1000) crash=0.50 flip=0.00 sat>0.85=57.9% cap=46.0% thr=0.860 z_off=-0.164
+  deploy_x1.22   poly kf=0.82  err=0.115/1.010 m nom=0.057(1000) crash=0.12 flip=0.00 sat>0.85=19.9% cap=14.9% thr=0.810 z_off=-0.035
+  deploy_x1.22   poly kf=0.86  err=0.130/1.004 m nom=0.115(1000) crash=0.06 flip=0.00 sat>0.85=13.9% cap=10.8% thr=0.777 z_off=+0.028
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/shapes/robust_deploy_x1.22.csv
+[eval_robust] versionA_x1.22: /home/rl-group6/projects/sf_ext/checkpoints/versionA_final.pt thrust_scale=1.22
+  kf=[0.78, 0.82, 0.86] trajs=['zigzag', 'P0.5', 'P1.0', 'poly'] reps=16 device=cuda:0
+  versionA_x1.22 zigzag kf=0.78  err=0.052/0.253 m nom=0.049(1000) crash=0.00 flip=0.00 sat>0.85=41.1% cap=24.0% thr=0.848 z_off=-0.023
+  versionA_x1.22 zigzag kf=0.82  err=0.042/0.408 m nom=0.034(1000) crash=0.00 flip=0.00 sat>0.85=11.7% cap=4.8% thr=0.802 z_off=-0.006
+  versionA_x1.22 zigzag kf=0.86  err=0.040/0.240 m nom=0.041(1000) crash=0.00 flip=0.00 sat>0.85=4.9% cap=1.2% thr=0.766 z_off=+0.003
+  versionA_x1.22   P0.5 kf=0.78  err=0.026/0.241 m nom=0.025(1000) crash=0.00 flip=0.00 sat>0.85=2.4% cap=0.0% thr=0.816 z_off=-0.006
+  versionA_x1.22   P0.5 kf=0.82  err=0.025/0.248 m nom=0.023(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.0% thr=0.776 z_off=-0.000
+  versionA_x1.22   P0.5 kf=0.86  err=0.025/0.224 m nom=0.024(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.740 z_off=+0.005
+  versionA_x1.22   P1.0 kf=0.78  err=0.036/0.241 m nom=0.035(1000) crash=0.00 flip=0.00 sat>0.85=22.9% cap=0.4% thr=0.831 z_off=-0.009
+  versionA_x1.22   P1.0 kf=0.82  err=0.035/0.248 m nom=0.033(1000) crash=0.00 flip=0.00 sat>0.85=1.5% cap=0.0% thr=0.791 z_off=-0.003
+  versionA_x1.22   P1.0 kf=0.86  err=0.034/0.224 m nom=0.033(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.754 z_off=+0.002
+  versionA_x1.22   poly kf=0.78  err=0.264/1.008 m nom=0.037(1000) crash=0.44 flip=0.00 sat>0.85=56.6% cap=46.2% thr=0.863 z_off=-0.142
+  versionA_x1.22   poly kf=0.82  err=0.086/0.985 m nom=0.064(1000) crash=0.06 flip=0.00 sat>0.85=14.9% cap=10.7% thr=0.808 z_off=-0.030
+  versionA_x1.22   poly kf=0.86  err=0.089/1.003 m nom=0.070(1000) crash=0.06 flip=0.00 sat>0.85=11.6% cap=8.5% thr=0.775 z_off=-0.018
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/shapes/robust_versionA_x1.22.csv
+[eval_robust] versionA_x1.0: /home/rl-group6/projects/sf_ext/checkpoints/versionA_final.pt thrust_scale=1.0
+  kf=[0.78, 0.82, 0.86] trajs=['zigzag', 'P0.5', 'P1.0', 'poly'] reps=16 device=cuda:0
+  versionA_x1.0 zigzag kf=0.78  err=0.095/0.335 m nom=0.092(1000) crash=0.00 flip=0.00 sat>0.85=48.2% cap=8.4% thr=0.849 z_off=-0.077
+  versionA_x1.0 zigzag kf=0.82  err=0.063/0.614 m nom=0.050(1000) crash=0.00 flip=0.00 sat>0.85=13.2% cap=1.3% thr=0.802 z_off=-0.041
+  versionA_x1.0 zigzag kf=0.86  err=0.051/0.233 m nom=0.052(1000) crash=0.00 flip=0.00 sat>0.85=5.0% cap=0.0% thr=0.766 z_off=-0.026
+  versionA_x1.0   P0.5 kf=0.78  err=0.049/0.236 m nom=0.049(1000) crash=0.00 flip=0.00 sat>0.85=3.7% cap=0.0% thr=0.816 z_off=-0.037
+  versionA_x1.0   P0.5 kf=0.82  err=0.041/0.239 m nom=0.040(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.0% thr=0.776 z_off=-0.026
+  versionA_x1.0   P0.5 kf=0.86  err=0.034/0.218 m nom=0.034(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.740 z_off=-0.019
+  versionA_x1.0   P1.0 kf=0.78  err=0.065/0.236 m nom=0.064(1000) crash=0.00 flip=0.00 sat>0.85=31.1% cap=0.0% thr=0.831 z_off=-0.048
+  versionA_x1.0   P1.0 kf=0.82  err=0.053/0.239 m nom=0.051(1000) crash=0.00 flip=0.00 sat>0.85=0.8% cap=0.0% thr=0.791 z_off=-0.033
+  versionA_x1.0   P1.0 kf=0.86  err=0.045/0.218 m nom=0.044(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.754 z_off=-0.024
+  versionA_x1.0   poly kf=0.78  err=0.365/1.011 m nom=0.063(1000) crash=0.62 flip=0.00 sat>0.85=65.4% cap=42.1% thr=0.865 z_off=-0.216
+  versionA_x1.0   poly kf=0.82  err=0.135/1.003 m nom=0.085(1000) crash=0.12 flip=0.00 sat>0.85=20.3% cap=11.0% thr=0.811 z_off=-0.077
+  versionA_x1.0   poly kf=0.86  err=0.113/1.002 m nom=0.087(1000) crash=0.06 flip=0.00 sat>0.85=12.5% cap=5.1% thr=0.774 z_off=-0.053
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/shapes/robust_versionA_x1.0.csv
+[eval_robust] versionB_K10_x1.0: /home/rl-group6/projects/sf_ext/checkpoints/versionB_K10_final.pt thrust_scale=1.0
+  kf=[0.78, 0.82, 0.86] trajs=['zigzag', 'P0.5', 'P1.0', 'poly'] reps=16 device=cuda:0
+  versionB_K10_x1.0 zigzag kf=0.78  err=0.086/0.908 m nom=0.062(1000) crash=0.06 flip=0.00 sat>0.85=45.4% cap=20.7% thr=0.850 z_off=-0.038
+  versionB_K10_x1.0 zigzag kf=0.82  err=0.049/0.662 m nom=0.035(1000) crash=0.00 flip=0.00 sat>0.85=11.0% cap=2.6% thr=0.801 z_off=-0.006
+  versionB_K10_x1.0 zigzag kf=0.86  err=0.043/0.249 m nom=0.042(1000) crash=0.00 flip=0.00 sat>0.85=4.1% cap=0.2% thr=0.765 z_off=-0.000
+  versionB_K10_x1.0   P0.5 kf=0.78  err=0.023/0.239 m nom=0.022(1000) crash=0.00 flip=0.00 sat>0.85=3.3% cap=0.0% thr=0.816 z_off=-0.001
+  versionB_K10_x1.0   P0.5 kf=0.82  err=0.023/0.255 m nom=0.021(1000) crash=0.00 flip=0.00 sat>0.85=0.2% cap=0.0% thr=0.776 z_off=+0.001
+  versionB_K10_x1.0   P0.5 kf=0.86  err=0.022/0.227 m nom=0.021(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.740 z_off=+0.002
+  versionB_K10_x1.0   P1.0 kf=0.78  err=0.036/0.239 m nom=0.035(1000) crash=0.00 flip=0.00 sat>0.85=24.7% cap=0.2% thr=0.831 z_off=-0.006
+  versionB_K10_x1.0   P1.0 kf=0.82  err=0.036/0.255 m nom=0.034(1000) crash=0.00 flip=0.00 sat>0.85=0.9% cap=0.0% thr=0.790 z_off=-0.003
+  versionB_K10_x1.0   P1.0 kf=0.86  err=0.034/0.227 m nom=0.033(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.753 z_off=-0.001
+  versionB_K10_x1.0   poly kf=0.78  err=0.350/1.017 m nom=0.037(1000) crash=0.75 flip=0.00 sat>0.85=72.0% cap=59.7% thr=0.875 z_off=-0.183
+  versionB_K10_x1.0   poly kf=0.82  err=0.076/1.005 m nom=0.063(1000) crash=0.06 flip=0.00 sat>0.85=14.7% cap=8.0% thr=0.807 z_off=-0.028
+  versionB_K10_x1.0   poly kf=0.86  err=0.086/1.012 m nom=0.066(1000) crash=0.06 flip=0.00 sat>0.85=10.9% cap=6.4% thr=0.774 z_off=-0.021
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/shapes/robust_versionB_K10_x1.0.csv

@@ -1,0 +1,50 @@
+5b2dcec5124e8ea8d944a3068a6dc964  /home/rl-group6/projects/sf_ext/checkpoints/versionC2_final.pt
+gpurun: job 7142 on GPU(s) [0] [guaranteed] remaining budget 25.97h
+[eval_robust] versionC2_x1.0: /home/rl-group6/projects/sf_ext/checkpoints/versionC2_final.pt thrust_scale=1.0
+  kf=[0.7, 0.75, 0.82, 0.9, 1.0, 1.1] trajs=['slow', 'normal', 'fast'] reps=16 device=cuda:0
+  versionC2_x1.0   slow kf=0.70  err=0.438/1.007 m nom=0.429(297) crash=1.00 flip=0.00 sat>0.85=96.8% cap=93.3% thr=0.894 z_off=-0.381
+  versionC2_x1.0   slow kf=0.75  err=0.058/0.235 m nom=0.056(1000) crash=0.00 flip=0.00 sat>0.85=5.5% cap=0.9% thr=0.845 z_off=-0.043
+  versionC2_x1.0   slow kf=0.82  err=0.049/0.226 m nom=0.048(1000) crash=0.00 flip=0.00 sat>0.85=0.4% cap=0.1% thr=0.773 z_off=-0.026
+  versionC2_x1.0   slow kf=0.90  err=0.049/0.188 m nom=0.047(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.704 z_off=-0.014
+  versionC2_x1.0   slow kf=1.00  err=0.050/0.184 m nom=0.050(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.634 z_off=-0.003
+  versionC2_x1.0   slow kf=1.10  err=0.056/0.191 m nom=0.054(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.576 z_off=+0.006
+  versionC2_x1.0 normal kf=0.70  err=0.474/0.980 m nom=0.451(137) crash=1.00 flip=0.00 sat>0.85=92.4% cap=82.1% thr=0.884 z_off=-0.345
+  versionC2_x1.0 normal kf=0.75  err=0.192/1.002 m nom=0.137(1000) crash=0.06 flip=0.00 sat>0.85=84.5% cap=27.0% thr=0.869 z_off=-0.147
+  versionC2_x1.0 normal kf=0.82  err=0.069/0.539 m nom=0.068(1000) crash=0.00 flip=0.00 sat>0.85=3.3% cap=0.8% thr=0.792 z_off=-0.030
+  versionC2_x1.0 normal kf=0.90  err=0.069/0.468 m nom=0.066(1000) crash=0.00 flip=0.00 sat>0.85=1.6% cap=0.3% thr=0.722 z_off=-0.015
+  versionC2_x1.0 normal kf=1.00  err=0.068/0.462 m nom=0.068(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.0% thr=0.649 z_off=-0.002
+  versionC2_x1.0 normal kf=1.10  err=0.075/0.472 m nom=0.071(1000) crash=0.00 flip=0.00 sat>0.85=0.0% cap=0.0% thr=0.591 z_off=+0.008
+  versionC2_x1.0   fast kf=0.70  err=0.562/0.978 m nom=0.533(115) crash=1.00 flip=0.00 sat>0.85=90.5% cap=49.9% thr=0.878 z_off=-0.330
+  versionC2_x1.0   fast kf=0.75  err=0.510/1.016 m nom=0.494(152) crash=1.00 flip=0.00 sat>0.85=93.1% cap=60.0% thr=0.884 z_off=-0.314
+  versionC2_x1.0   fast kf=0.82  err=0.135/0.785 m nom=0.130(1000) crash=0.00 flip=0.00 sat>0.85=75.9% cap=8.3% thr=0.865 z_off=-0.078
+  versionC2_x1.0   fast kf=0.90  err=0.102/0.738 m nom=0.097(1000) crash=0.00 flip=0.00 sat>0.85=6.0% cap=0.4% thr=0.780 z_off=-0.022
+  versionC2_x1.0   fast kf=1.00  err=0.095/0.734 m nom=0.094(1000) crash=0.00 flip=0.00 sat>0.85=0.6% cap=0.0% thr=0.702 z_off=-0.004
+  versionC2_x1.0   fast kf=1.10  err=0.101/0.744 m nom=0.094(1000) crash=0.00 flip=0.00 sat>0.85=0.1% cap=0.0% thr=0.638 z_off=+0.009
+[eval_robust] wrote /home/rl-group6/projects/sf_ext/results/versionC/robust_versionC2_x1.0.csv
+exported /home/rl-group6/projects/sf_ext/checkpoints/versionC2_final.pt (md5 5b2dcec5124e8ea8d944a3068a6dc964) -> /home/rl-group6/projects/sf_ext/export/versionC2/versionC2_actor.pt  kind=track obs_dim=42
+[export_check] export/versionC2/versionC2_actor.pt: obs_dim=42 max |exported - checkpoint| = 5.96e-07
+kit_si fig8_fast_0.npz                    trk  0.5s yaw drift    -4 -> heading at handover    +4 | landing: max tilt    8 max yaw-rate cmd   30 | soft:tracking error 0.71 m
+kit_si fig8_fast_1.npz                    trk  0.5s yaw drift    -5 -> heading at handover    +4 | landing: max tilt    8 max yaw-rate cmd   30 | soft:tracking error 0.71 m
+kit_si fig8_normal_0.npz                  trk  0.5s yaw drift    -4 -> heading at handover    +4 | landing: max tilt    7 max yaw-rate cmd   30 | soft:tracking error 0.70 m
+kit_si fig8_normal_1.npz                  trk  0.5s yaw drift    -5 -> heading at handover    +4 | landing: max tilt    7 max yaw-rate cmd   30 | soft:tracking error 0.70 m
+kit_si fig8_slow_0.npz                    trk  0.5s yaw drift    -4 -> heading at handover    +4 | landing: max tilt    6 max yaw-rate cmd   30 | soft:tracking error 0.69 m
+kit_si fig8_slow_1.npz                    trk  0.5s yaw drift    -5 -> heading at handover    +4 | landing: max tilt    6 max yaw-rate cmd   30 | soft:tracking error 0.70 m
+kit_si pentagram_slow_0.npz               trk  0.5s yaw drift    -4 -> heading at handover    +4 | landing: max tilt    5 max yaw-rate cmd   30 | soft:tracking error 0.69 m
+kit_si pentagram_slow_1.npz               trk  0.5s yaw drift    -5 -> heading at handover    +5 | landing: max tilt    5 max yaw-rate cmd   30 | soft:tracking error 0.69 m
+kit_si poly_0.npz                         trk  0.5s yaw drift    -4 -> heading at handover    +4 | landing: max tilt    6 max yaw-rate cmd   30 | soft:tracking error 0.69 m
+kit_si poly_1.npz                         trk  0.5s yaw drift    -5 -> heading at handover    +4 | landing: max tilt    7 max yaw-rate cmd   30 | soft:tracking error 0.70 m
+kit_si zigzag_0.npz                       trk  0.5s yaw drift    -5 -> heading at handover    +4 | landing: max tilt    6 max yaw-rate cmd   30 | soft:tracking error 0.69 m
+kit_si zigzag_1.npz                       trk  0.5s yaw drift    -5 -> heading at handover    +4 | landing: max tilt    5 max yaw-rate cmd   30 | soft:tracking error 0.69 m
+fig8_fast_0.npz                S=1.0 model=                   trk   0.5s MED 0.225 z -0.709/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.71 m
+fig8_fast_1.npz                S=1.0 model=                   trk   0.5s MED 0.220 z -0.712/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.71 m
+fig8_normal_0.npz              S=1.0 model=                   trk   0.5s MED 0.220 z -0.709/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.70 m
+fig8_normal_1.npz              S=1.0 model=                   trk   0.5s MED 0.215 z -0.712/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.70 m
+fig8_slow_0.npz                S=1.0 model=                   trk   0.5s MED 0.215 z -0.709/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.69 m
+fig8_slow_1.npz                S=1.0 model=                   trk   0.5s MED 0.210 z -0.712/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.70 m
+pentagram_slow_0.npz           S=1.0 model=                   trk   0.5s MED 0.212 z -0.709/-0.73 cap  7.8% yaw 0 age nan | soft:tracking error 0.69 m
+pentagram_slow_1.npz           S=1.0 model=                   trk   0.5s MED 0.208 z -0.712/-0.73 cap  7.8% yaw 0 age nan | soft:tracking error 0.69 m
+poly_0.npz                     S=1.0 model=                   trk   0.5s MED 0.215 z -0.709/-0.73 cap  7.8% yaw 0 age nan | soft:tracking error 0.69 m
+poly_1.npz                     S=1.0 model=                   trk   0.5s MED 0.211 z -0.712/-0.73 cap  5.9% yaw 0 age nan | soft:tracking error 0.70 m
+zigzag_0.npz                   S=1.0 model=                   trk   0.5s MED 0.210 z -0.709/-0.73 cap  7.8% yaw 0 age nan | soft:tracking error 0.69 m
+zigzag_1.npz                   S=1.0 model=                   trk   0.5s MED 0.204 z -0.712/-0.73 cap  7.8% yaw 0 age nan | soft:tracking error 0.69 m
+POST C2 DONE
