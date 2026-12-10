@@ -1,0 +1,17 @@
+# Python / run outputs
+__pycache__/
+*.pyc
+*.egg-info/
+outputs/
+wandb/
+third_party_src/
+# raw rollout dumps that the evaluation scripts write
+sim_action.pt
+sim_rpy.pt
+sim_state.pt
+sim_ref_200.pt
+# LaTeX by-products
+*.aux
+*.toc
+# macOS
+.DS_Store
